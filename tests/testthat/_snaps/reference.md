@@ -6,6 +6,15 @@
       Error in `build_portfolios()`:
       ! Portfolio without agreements: "elsevier"
 
+# build_agreements() stops at mistyped years in agreement IDs
+
+    Code
+      build_agreements("kar52025x", esac, prefixes, NULL, last_seen)
+    Condition
+      Error in `build_agreements()`:
+      ! Agreement ID with a year outside 2010 to 2035: "kar52025x"
+      i Exclude mistyped IDs in 'manual/exclusions.csv'.
+
 # institution corrections that no longer apply stop the build
 
     Code

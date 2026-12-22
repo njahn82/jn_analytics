@@ -327,6 +327,14 @@ build_agreements <- function(agreement_ids, esac, agreement_publishers,
   id_year <- suppressWarnings(as.integer(sub("^[a-z]+([0-9]{4}).*$", "\\1", out$agreement_id)))
   seen_year <- seen$seen_year[match(out$agreement_id, seen$agreement_id)]
   infer <- is.na(out$start_date) & is.na(out$end_date) & !is.na(id_year) & !is.na(seen_year)
+  # A mistyped ID such as kar52025bibsam would give a period in the year 5202
+  odd_year <- out$agreement_id[infer & !dplyr::between(id_year, 2010L, 2035L)]
+  if (length(odd_year) > 0) {
+    cli::cli_abort(c(
+      "Agreement ID{?s} with a year outside 2010 to 2035: {.val {odd_year}}",
+      "i" = "Exclude mistyped IDs in {.file manual/exclusions.csv}."
+    ))
+  }
   out$is_period_inferred <- infer
   out$start_date[infer] <- as.Date(paste0(id_year[infer], "-01-01"))
   out$end_date[infer] <- as.Date(paste0(pmax(seen_year[infer], id_year[infer]), "-12-31"))

@@ -111,6 +111,20 @@ test_that("build_agreements() infers the period of agreements missing from ESAC"
   expect_equal(out$end_date, as.Date(c("2023-12-31", "2026-12-31")))
 })
 
+test_that("build_agreements() stops at mistyped years in agreement IDs", {
+  esac <- tibble::tibble(
+    id = "kar2025x", publisher = "Karger", organization = "X", country = "Sweden",
+    start_date = as.POSIXct("2025-01-01", tz = "UTC"),
+    end_date = as.POSIXct("2029-12-31", tz = "UTC")
+  )
+  last_seen <- tibble::tibble(agreement_id = "kar52025x", last_seen = as.Date("2026-11-09"))
+  prefixes <- tibble::tibble(prefix = "kar5", publisher = "Karger")
+  expect_snapshot(
+    build_agreements("kar52025x", esac, prefixes, NULL, last_seen),
+    error = TRUE
+  )
+})
+
 test_that("build_agreement_institutions() merges sources and drops invalid RORs", {
   jct <- tibble::tibble(
     esac_id = c("a1", "a1", "a1"),

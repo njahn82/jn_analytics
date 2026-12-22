@@ -5,6 +5,11 @@ transformative agreements, hybrid and fully open access, and implements the
 data model in `draft_implementation.md`. hoaddata 0.3 stays available
 unchanged for code that relies on its tables.
 
+* Corrected participants: the Max Planck Society in eight agreements,
+  Federation University Australia in eight and Forschungszentrum Jülich in
+  `sage2026gac` were listed under ROR IDs without articles. The mistyped
+  agreement `kar52025bibsam` is excluded, and the build stops at agreement IDs
+  with a year outside 2010 to 2035.
 * The build runs as a `targets` pipeline (`_targets.R`): only steps whose
   inputs changed rerun (raw files, SQL templates, Crossref/OpenAlex snapshots,
   calendar year). GitHub Actions runs it on demand (`build.yaml`) and checks the
