@@ -127,6 +127,14 @@ list(
   # One upload per reference table, returning a hash of its content, so a
   # change in one table only reruns the BigQuery steps that read it
   lapply(reference_tables, upload_step),
+  # Articles reported to OpenAPC: only passed on, no BigQuery step reads them
+  tar_target(openapc_file, "data-raw/openapc.csv.gz", format = "file"),
+  tar_target(upload_openapc, {
+    openapc_file
+    openapc <- jn_read_openapc("data-raw")
+    jn_upload_reference(list(openapc = openapc))
+    rlang::hash(openapc)
+  }),
   # BigQuery tables, in dependency order. `articles` only reads
   # `journal_issns`: a change of OA model or flip year in `journals` reruns the
   # aggregates, not the article tables
@@ -155,7 +163,7 @@ list(
     {
       list(
         upload_journals, upload_journal_issns, upload_agreements, upload_agreement_journals,
-        upload_agreement_institutions, upload_kb_institutions, upload_portfolios,
+        upload_agreement_institutions, upload_kb_institutions, upload_portfolios, upload_openapc,
         bq_journal_year,
         bq_journal_year_country, bq_journal_year_license,
         bq_journal_year_country_license, bq_agreement_journal_year,

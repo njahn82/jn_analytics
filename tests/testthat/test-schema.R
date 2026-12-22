@@ -4,7 +4,7 @@ test_that("the schema covers all tables of the data model", {
     "agreement_institutions", "article_agreements", "agreement_journal_year",
     "portfolios", "articles", "article_first_authors", "journal_year", "journal_year_country",
     "journal_year_country_license", "journal_year_license", "release",
-    "agreement_articles", "agreement_institution_year", "kb_institutions"
+    "agreement_articles", "agreement_institution_year", "kb_institutions", "openapc"
   ))
   schema <- jn_schema()
   expect_in(schema$type, c("string", "integer", "boolean", "date"))
@@ -20,7 +20,7 @@ test_that("column names follow the naming conventions", {
   expect_all_true(grepl("^(is|has)_", booleans))
   counts <- setdiff(
     schema$column[schema$type == "integer"],
-    c("pub_year", "pub_year_openalex", "pub_year_min", "pub_year_max", "oa_flip_year")
+    c("pub_year", "pub_year_openalex", "pub_year_min", "pub_year_max", "oa_flip_year", "period", "euro")
   )
   # Aggregates count articles; per-article counts start with `n_`
   expect_all_true(grepl("^(articles|n_)", counts))

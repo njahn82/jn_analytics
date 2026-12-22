@@ -21,6 +21,10 @@ unchanged for code that relies on its tables.
   hospitals count with their university, Max Planck and Fraunhofer institutes
   with their society; `kb_unit` keeps the hospital or institute. `jn_fetch_kb_institutions()` updates
   the source file.
+* New table `openapc`: the articles that institutions reported to OpenAPC, with an
+  article processing charge or under an agreement, by DOI. Compare it with
+  `agreement_articles` to see how many eligible articles are on record there.
+  The table is under the ODbL. `jn_fetch_openapc()` updates the source file.
 * Agreement dates, countries and lead institutions come from the OA Forward
   Registry of December 2026, which succeeds the ESAC registry: 113 agreements
   have another period, and only 2 periods are still inferred (149 before).

@@ -13,7 +13,7 @@ test_that("dataset_card() has one viewer config per table and the release", {
 
   expect_equal(card[1], "---")
   expect_contains(card, c(
-    "license: cc0-1.0",
+    "- cc0-1.0", "- odbl",
     "- config_name: journal_year",
     "  data_files: \"journal_year.parquet\"",
     "- config_name: articles",

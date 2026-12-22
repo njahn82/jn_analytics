@@ -33,6 +33,15 @@ kb_institutions,kb_unit,string,FALSE,,University hospital or institute the ROR I
 portfolios,portfolio_id,string,TRUE,,"Page slug, e.g. `wiley`"
 portfolios,portfolio_label,string,FALSE,,"Page title, e.g. `Wiley`"
 portfolios,agreement_id,string,TRUE,agreements.agreement_id,ESAC ID of an agreement on this page (→ `agreements`). The page's journals are those of its agreements in `agreement_journals`
+openapc,doi,string,TRUE,,DOI in lower case
+openapc,institution,string,FALSE,,"Institution that reported the article, name as in OpenAPC"
+openapc,ror,string,FALSE,,"ROR ID of that institution in OpenAPC, full URL; `NA` = none given"
+openapc,country_code,string,FALSE,,"Country of that institution, ISO 3166-1 alpha-2"
+openapc,period,integer,FALSE,,"Year the institution reported the article for, mostly the year of payment; can differ from `pub_year`"
+openapc,euro,integer,FALSE,,"Amount paid in euros including VAT, rounded; `NA` = not reported, as for most articles under an agreement"
+openapc,is_hybrid,boolean,FALSE,,"Published in a hybrid journal, according to OpenAPC"
+openapc,agreement,string,FALSE,,"Agreement as named in OpenAPC, mostly the `agreement_id` of `agreements`; `NA` = reported with an article processing charge outside an agreement"
+openapc,is_opt_out,boolean,FALSE,,"The authors opted out of open access under the agreement; `NA` = outside an agreement, or not given"
 articles,doi,string,TRUE,,"DOI, lowercase"
 articles,openalex_id,string,FALSE,,OpenAlex work ID; `NA` if OpenAlex does not have the DOI
 articles,issn_l,string,FALSE,journals.issn_l,"→ `journals`, found through the ISSNs of the Crossref record (`journal_issns`)"

@@ -97,6 +97,10 @@ knitr::kable(
   with at least one such match by first author once. In `journal_year_country`
   it counts in the country of the matched institution, whichever country the
   consortium is in.
+- **Reported articles.** `openapc` lists articles that institutions reported to
+  OpenAPC. Join it to `agreement_articles` by `doi`. An article that is missing
+  there can still have been funded: reporting is voluntary and comes with a delay.
+  OpenAPC goes by the corresponding author, the eligible works here by the first.
 - **German institutions.** `kb_institutions` gives the institution and sector
   that the Kompetenznetzwerk Bibliometrie (KB) assigns to a ROR ID. Join it to
   `article_first_authors` by `ror` to count German institutions as in the KB, and
