@@ -16,6 +16,11 @@
 # token with write access to the dataset najkoja/jn_analytics only. The
 # pipeline uploads the Parquet export there, tagged with the build date.
 #
+# Without "publish" the pipeline stops before the upload. The Parquet export is
+# then kept for 7 days as the artifact `parquet` of the run, to check the data
+# first (`gh run download <run id> -n parquet`). Like the logs, it can be
+# downloaded by others while the repository is public.
+#
 # Run with "check only" to test the logins and permissions without a build:
 # it reads the snapshot dates, dry-runs the articles query, writes and
 # deletes a one-row test table in jn_analytics, and checks the Hugging Face
@@ -29,6 +34,10 @@ on:
         description: "Check only: test login and permissions, no build"
         type: boolean
         default: false
+      publish:
+        description: "Publish: upload the data to Hugging Face"
+        type: boolean
+        default: true
 
 permissions:
   contents: write
@@ -104,10 +113,26 @@ jobs:
         if: ${{ !inputs.check_only }}
         env:
           HF_TOKEN: ${{ secrets.HF_TOKEN }}
+          PUBLISH: ${{ inputs.publish }}
         run: |
-          targets::tar_make()
-          print(targets::tar_progress_summary())
+          library(targets)
+          if (Sys.getenv("PUBLISH") == "true") {
+            tar_make()
+          } else {
+            tar_make(names = !any_of("hf_release"))
+          }
+          print(tar_progress_summary())
         shell: Rscript {0}
+
+      - name: Keep the export for checking
+        if: ${{ !inputs.check_only && !inputs.publish }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: parquet
+          path: parquet/
+          retention-days: 7
+          compression-level: 0
+          if-no-files-found: error
 
       # The Parquet export goes to Hugging Face, not into git
       - name: Commit updated reference data
