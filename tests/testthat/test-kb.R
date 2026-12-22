@@ -12,7 +12,7 @@ kb <- function() {
   )
 }
 additions <- function(ror = "https://ror.org/04jc43x05", kb_id = "1") {
-  tibble::tibble(ror = ror, kb_id = kb_id, is_university_hospital = TRUE, reason = "test")
+  tibble::tibble(ror = ror, kb_id = kb_id, is_university_hospital = TRUE, unit = "Klinikum B", reason = "test")
 }
 
 test_that("build_kb_institutions() gives each ROR ID one institution", {
@@ -30,6 +30,27 @@ test_that("build_kb_institutions() gives each ROR ID one institution", {
   expect_equal(id[["03tevfg71"]], "8")
   expect_disjoint(names(id), c("05hgh1g19", "05vs9tj88"))
   expect_no_error(jn_validate(out, "kb_institutions"))
+})
+
+test_that("hospitals and institutes keep their name below the top level", {
+  society <- tibble::tibble(
+    level = "institution", kb_id = c("4117", "9", "10"),
+    name = c("Fraunhofer-Gesellschaft", "Fraunhofer D", "Restkategorie FHG"),
+    first_year = 1000L, last_year = 9999L, sectors = "fhg",
+    ror = paste0("https://ror.org/", c("05hkkdn48", "00trw9c49", "00px80p03"))
+  )
+  out <- build_kb_institutions(dplyr::bind_rows(kb(), society), additions())
+  row <- function(ror) out[out$ror == paste0("https://ror.org/", ror), ]
+  expect_equal(row("021ft0n22")$kb_unit, "Universitätsmedizin A")
+  expect_equal(row("04jc43x05")$kb_unit, "Klinikum B")
+  expect_equal(row("01y9bpm73")$kb_unit, NA_character_)
+  # an institute belongs to the society, which itself has no unit
+  expect_equal(row("00trw9c49")$kb_group, "Fraunhofer-Gesellschaft")
+  expect_equal(row("00trw9c49")$kb_unit, "Fraunhofer D")
+  expect_equal(row("05hkkdn48")$kb_unit, NA_character_)
+  expect_equal(row("05hkkdn48")$kb_group_id, "4117")
+  expect_equal(row("00px80p03")$kb_group_id, "4117")
+  expect_equal(row("00px80p03")$kb_unit, NA_character_)
 })
 
 test_that("curated additions that do not fit the KB stop the build", {

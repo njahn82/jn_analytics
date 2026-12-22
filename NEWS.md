@@ -18,8 +18,12 @@ unchanged for code that relies on its tables.
   New Zealand count there, although the Australian consortium CAUL negotiates.
 * New reference table `kb_institutions`: German institutions and their sectors as
   coded by the Kompetenznetzwerk Bibliometrie (KB), by ROR ID. University
-  hospitals count with their university. `jn_fetch_kb_institutions()` updates
+  hospitals count with their university, Max Planck and Fraunhofer institutes
+  with their society; `kb_unit` keeps the hospital or institute. `jn_fetch_kb_institutions()` updates
   the source file.
+* Agreement dates, countries and lead institutions come from the OA Forward
+  Registry of December 2026, which succeeds the ESAC registry: 113 agreements
+  have another period, and only 2 periods are still inferred (149 before).
 * Corrected participants: the Max Planck Society in eight agreements,
   Federation University Australia in eight and Forschungszentrum Jülich in
   `sage2026gac` were listed under ROR IDs without articles. The mistyped

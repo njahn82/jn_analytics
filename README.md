@@ -10,7 +10,8 @@ builds one tidy data model in Google BigQuery from two open sources only,
 [Crossref](https://www.crossref.org/) and [OpenAlex](https://openalex.org/),
 using the journal and institution lists of the cOAlition S
 [Journal Checker Tool](https://journalcheckertool.org/) and the
-[ESAC registry](https://esac-initiative.org/about/transformative-agreements/agreement-registry/).
+[OA Forward Registry](https://oaforward.org/portfolio/registry-of-open-publishing-agreements/),
+formerly the ESAC registry.
 All tables are published as Parquet files on
 [Hugging Face](https://huggingface.co/datasets/najkoja/jn_analytics), one
 tagged version per release. The dashboard, a browser-based data explorer and

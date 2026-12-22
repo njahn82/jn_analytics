@@ -27,6 +27,9 @@ kb_institutions,kb_id,string,FALSE,,KB ID of the institution it counts for; for 
 kb_institutions,kb_name,string,FALSE,,"Name of that institution in the KB, one per institution"
 kb_institutions,kb_sectors,string,FALSE,,"KB sector codes, several joined with `|`, e.g. `uni`, `fh`, `mpg`, `hgf|uni`; `NA` = no current sector. The codes are listed in the data model article"
 kb_institutions,is_university_hospital,boolean,FALSE,,"University hospital, counted with its university as in the KB"
+kb_institutions,kb_group_id,string,FALSE,,"KB ID of the top level: the Max Planck Society or the Fraunhofer-Gesellschaft for their institutes, otherwise `kb_id`"
+kb_institutions,kb_group,string,FALSE,,"Name of the top level in the KB, e.g. the university together with its hospital"
+kb_institutions,kb_unit,string,FALSE,,University hospital or institute the ROR ID stands for within `kb_group`; `NA` = the ROR ID is that of the group itself
 portfolios,portfolio_id,string,TRUE,,"Page slug, e.g. `wiley`"
 portfolios,portfolio_label,string,FALSE,,"Page title, e.g. `Wiley`"
 portfolios,agreement_id,string,TRUE,agreements.agreement_id,ESAC ID of an agreement on this page (→ `agreements`). The page's journals are those of its agreements in `agreement_journals`

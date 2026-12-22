@@ -94,11 +94,13 @@ build_kb_institutions <- function(kb, additions, call = rlang::caller_env()) {
   dplyr::bind_rows(
     dplyr::transmute(
       additions,
-      ror = normalize_ror(.data$ror), .data$kb_id, .data$is_university_hospital
+      ror = normalize_ror(.data$ror), .data$kb_id, .data$is_university_hospital,
+      unit = .data$unit
     ),
     dplyr::transmute(
       hospitals,
-      .data$ror, kb_id = .data$university_id, is_university_hospital = TRUE
+      .data$ror, kb_id = .data$university_id, is_university_hospital = TRUE,
+      unit = .data$name
     ),
     dplyr::transmute(current, .data$ror, .data$kb_id, is_university_hospital = FALSE),
     parts |>
@@ -113,8 +115,38 @@ build_kb_institutions <- function(kb, additions, call = rlang::caller_env()) {
       ),
       by = "kb_id"
     ) |>
+    add_kb_groups(institutions) |>
     dplyr::arrange(.data$ror) |>
     dplyr::select(dplyr::all_of(jn_schema("kb_institutions")$column))
+}
+
+# The Max Planck Society and the Fraunhofer-Gesellschaft are one legal entity
+# with many institutes, each with an entry of its own in the KB. Helmholtz
+# centres and Leibniz institutes are independent, so they stay on their own.
+kb_societies <- c(mpg = "3990", fhg = "4117")
+
+# The top level (`kb_group`) and the part of it a ROR ID stands for (`kb_unit`):
+# a university and its hospital, a society and its institute. No unit: the ROR
+# ID is that of the group itself.
+add_kb_groups <- function(x, institutions) {
+  society <- rep(NA_character_, nrow(x))
+  for (sector in names(kb_societies)) {
+    member <- grepl(paste0("(^|[|])", sector, "($|[|])"), dplyr::coalesce(x$kb_sectors, ""))
+    society[member & kb_societies[[sector]] %in% institutions$kb_id] <- kb_societies[[sector]]
+  }
+  x |>
+    dplyr::mutate(
+      kb_group_id = dplyr::coalesce(society, .data$kb_id),
+      kb_group = dplyr::if_else(
+        is.na(society), .data$kb_name,
+        institutions$name[match(society, institutions$kb_id)]
+      ),
+      kb_unit = dplyr::case_when(
+        !is.na(.data$unit) ~ .data$unit,
+        # "Restkategorie MPG" is the KB's entry for articles without an institute
+        .data$kb_group_id != .data$kb_id & !startsWith(.data$kb_name, "Restkategorie") ~ .data$kb_name
+      )
+    )
 }
 
 # ROR IDs of university hospitals that belong to exactly one university

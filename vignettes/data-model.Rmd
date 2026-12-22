@@ -100,8 +100,10 @@ knitr::kable(
 - **German institutions.** `kb_institutions` gives the institution and sector
   that the Kompetenznetzwerk Bibliometrie (KB) assigns to a ROR ID. Join it to
   `article_first_authors` by `ror` to count German institutions as in the KB, and
-  count each `doi` once per `kb_id`: university hospitals belong to their
-  university. The KB's own assignment of publications is not used, and agreements
+  count each `doi` once per `kb_group_id`: university hospitals belong to their
+  university, and the institutes of Max Planck and Fraunhofer to their society.
+  `kb_unit` names the hospital or institute below it. Helmholtz centres and
+  Leibniz institutes are independent and stand on their own, see `kb_sectors`. The KB's own assignment of publications is not used, and agreements
   are matched by ROR ID as before. Sector codes: `uni` universities, `fh`
   universities of applied sciences, `khmh` colleges of art and music, `mpg` Max
   Planck, `hgf` Helmholtz, `fhg` Fraunhofer, `wgl` Leibniz, `res-b` and `res-l`
