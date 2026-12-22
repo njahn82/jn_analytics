@@ -3,6 +3,10 @@
 -- counts once in each, so take journal totals from journal_year.
 -- `articles_oa`: every work in a fully OA journal-year is OA; in a hybrid
 -- journal-year, a work is OA with a CC licence in Crossref.
+-- `articles_eligible`: works that are eligible under an agreement through a
+-- first-author institution in this country. The country is that of the matched
+-- institution (ROR ID), not of the consortium: New Zealand's universities take
+-- part in agreements of the Australian consortium CAUL.
 WITH works AS (
   SELECT
     a.*,
@@ -14,6 +18,15 @@ WITH works AS (
   FROM `{{dataset}}.articles` AS a
   LEFT JOIN `{{dataset}}.journals` AS j
     ON j.issn_l = a.issn_l
+),
+
+eligible AS (
+  SELECT DISTINCT aa.doi, fa.country_code
+  FROM `{{dataset}}.article_agreements` AS aa
+  INNER JOIN `{{dataset}}.article_first_authors` AS fa
+    ON fa.doi = aa.doi
+    AND LOWER(fa.ror) = aa.ror_author
+  WHERE aa.author_role = 'first' AND aa.match_type IN ('direct', 'child', 'parent')
 )
 
 SELECT
@@ -34,11 +47,16 @@ SELECT
   COUNTIF(w.has_funder) AS articles_with_funder,
   COUNTIF(w.has_funder_id) AS articles_with_funder_id,
   COUNTIF(w.has_abstract) AS articles_with_abstract,
-  COUNTIF(w.has_references) AS articles_with_references
+  COUNTIF(w.has_references) AS articles_with_references,
+  COUNTIF(e.doi IS NOT NULL) AS articles_eligible,
+  COUNTIF(e.doi IS NOT NULL AND (w.oa_model = 'full_oa' OR w.is_oa_crossref)) AS articles_oa_eligible
 FROM works AS w
 INNER JOIN (
   SELECT DISTINCT doi, country_code
   FROM `{{dataset}}.article_first_authors`
 ) AS f
-  USING (doi)
+  ON f.doi = w.doi
+LEFT JOIN eligible AS e
+  ON e.doi = f.doi
+  AND e.country_code = f.country_code
 GROUP BY w.issn_l, w.pub_year, w.oa_model, w.work_type, f.country_code

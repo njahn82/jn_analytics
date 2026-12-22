@@ -212,9 +212,9 @@ jn_build <- function(config = jn_bq_config(), year_min = 2016L,
 
 jn_build_order <- function() {
   c(
-    "articles", "article_first_authors", "journal_year",
-    "journal_year_country", "journal_year_license",
-    "journal_year_country_license", "article_agreements",
-    "agreement_journal_year", "agreement_articles", "agreement_institution_year"
+    "articles", "article_first_authors", "article_agreements",
+    "journal_year", "journal_year_country", "journal_year_license",
+    "journal_year_country_license", "agreement_journal_year",
+    "agreement_articles", "agreement_institution_year"
   )
 }

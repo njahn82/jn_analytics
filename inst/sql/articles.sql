@@ -1,39 +1,71 @@
--- articles: one row per work with a DOI in a journal of `journals`.
+-- articles: one row per Crossref record in a journal of `journals`.
 --
--- OpenAlex decides which works count, their journal, year and type.
--- Crossref, joined by DOI, provides the licence and the metadata indicators.
--- All works with a DOI are kept, whatever their type; paratext and other
--- non-research types are filtered downstream on `work_type`.
-WITH jns AS (
-  SELECT issn_l
-  FROM `{{dataset}}.journals`
+-- Crossref decides which works count, as in hoaddata: a record belongs to a
+-- journal if one of its ISSNs does (`journal_issns`), and its year is the
+-- year of `issued`. Preprints and repository DOIs carry no journal ISSN and
+-- so do not get in, whatever journal OpenAlex names as their source.
+-- OpenAlex, joined by DOI, adds the work type and the open access status;
+-- without a record there the type is `unknown`. The ISSN-L comes from OpenAlex
+-- as well, through `journal_issns`.
+-- Works of all types are kept; paratext and other non-research types are
+-- filtered downstream on `work_type`.
+WITH record_journals AS (
+  SELECT DISTINCT
+    LOWER(cr.doi) AS doi,
+    ji.issn_l
+  FROM `{{crossref}}.snapshot` AS cr
+  CROSS JOIN UNNEST(cr.issn) AS record_issn
+  INNER JOIN `{{dataset}}.journal_issns` AS ji
+    ON ji.issn = UPPER(record_issn)
+  -- The snapshot is partitioned by year of `issued`, so this also decides
+  -- how much is scanned
+  WHERE cr.issued >= DATETIME({{year_min}}, 1, 1, 0, 0, 0)
+    AND cr.issued < DATETIME({{year_max}} + 1, 1, 1, 0, 0, 0)
 ),
 
 openalex AS (
   SELECT
     LOWER(REGEXP_REPLACE(w.doi, r'^https?://doi\.org/', '')) AS doi,
     w.id AS openalex_id,
-    w.primary_location.source.issn_l AS issn_l,
-    w.publication_year AS pub_year,
+    w.primary_location.source.issn_l AS source_issn_l,
+    w.publication_year AS pub_year_openalex,
     w.type AS work_type,
     w.open_access.oa_status AS oa_status
   FROM `{{openalex}}.works` AS w
-  INNER JOIN jns
-    ON w.primary_location.source.issn_l = jns.issn_l
+  -- The OpenAlex year is often one earlier than the Crossref year (online
+  -- first), rarely more than two
   WHERE
-    w.publication_year BETWEEN {{year_min}} AND {{year_max}}
+    w.publication_year BETWEEN {{year_min}} - 2 AND {{year_max}} + 1
     AND w.doi IS NOT NULL
-  -- A DOI can appear in more than one OpenAlex work
+),
+
+-- One row per record. If its ISSNs belong to two journals, or OpenAlex has
+-- the DOI twice, the pair in which OpenAlex names the same journal wins
+works AS (
+  SELECT
+    rj.doi,
+    rj.issn_l,
+    openalex.openalex_id,
+    openalex.pub_year_openalex,
+    openalex.work_type,
+    openalex.oa_status
+  FROM record_journals AS rj
+  LEFT JOIN openalex
+    ON openalex.doi = rj.doi
   QUALIFY ROW_NUMBER() OVER (
-    PARTITION BY LOWER(REGEXP_REPLACE(w.doi, r'^https?://doi\.org/', ''))
-    ORDER BY w.id
+    PARTITION BY rj.doi
+    ORDER BY
+      IF(openalex.source_issn_l = rj.issn_l, 0, 1),
+      rj.issn_l,
+      openalex.openalex_id
   ) = 1
 ),
 
 crossref AS (
   SELECT
     LOWER(cr.doi) AS doi,
-    EXTRACT(YEAR FROM cr.issued) AS pub_year_crossref,
+    EXTRACT(YEAR FROM cr.issued) AS pub_year,
+    DATE(cr.issued) AS pub_date,
     cr.license,
     EXISTS (
       SELECT 1 FROM UNNEST(cr.link) AS l
@@ -71,10 +103,9 @@ crossref AS (
           WHERE LOWER(i.id_type) = 'doi'
         )
     ) AS n_funders_with_id
-  -- Matched by DOI only. Crossref `issued` and the OpenAlex publication year
-  -- can differ by more than a year (online first, late issue assignment), so
-  -- filtering Crossref by date would lose records.
   FROM `{{crossref}}.snapshot` AS cr
+  WHERE cr.issued >= DATETIME({{year_min}}, 1, 1, 0, 0, 0)
+    AND cr.issued < DATETIME({{year_max}} + 1, 1, 1, 0, 0, 0)
 ),
 
 -- CC licence of the version of record, as in hoaddata 0.3. Licences for
@@ -117,16 +148,18 @@ cc AS (
 )
 
 SELECT
-  openalex.doi,
-  openalex.openalex_id,
-  openalex.issn_l,
-  openalex.pub_year,
-  crossref.pub_year_crossref,
-  openalex.work_type,
-  crossref.doi IS NOT NULL AS is_in_crossref,
+  works.doi,
+  works.openalex_id,
+  works.issn_l,
+  crossref.pub_year,
+  crossref.pub_date,
+  works.pub_year_openalex,
+  COALESCE(works.work_type, 'unknown') AS work_type,
+  -- Always TRUE, kept for code that filters on it
+  TRUE AS is_in_crossref,
   oa_license.cc_license,
   oa_license.cc_license IS NOT NULL AS is_oa_crossref,
-  openalex.oa_status,
+  works.oa_status,
   COALESCE(crossref.has_tdm_link, FALSE) AS has_tdm_link,
   COALESCE(crossref.n_authors_with_orcid, 0) > 0 AS has_orcid,
   COALESCE(crossref.n_affiliations, 0) > 0 AS has_affiliation,
@@ -141,17 +174,17 @@ SELECT
   COALESCE(crossref.n_affiliations_with_ror, 0) AS n_affiliations_with_ror,
   COALESCE(crossref.n_funders, 0) AS n_funders,
   COALESCE(crossref.n_funders_with_id, 0) AS n_funders_with_id
-FROM openalex
-LEFT JOIN crossref
-  ON openalex.doi = crossref.doi
+FROM works
+INNER JOIN crossref
+  ON works.doi = crossref.doi
 LEFT JOIN cc
-  ON openalex.doi = cc.doi
+  ON works.doi = cc.doi
 -- Delayed OA, as in hoaddata 0.3: these journals license their articles
 -- CC BY-NC-SA only months after publication, so that licence does not count
 CROSS JOIN UNNEST([STRUCT(
   CASE
     WHEN cc.cc_license = 'CC BY-NC-SA'
-      AND openalex.issn_l IN ('0021-9525', '0022-1007', '0022-1295', '0270-6474')
+      AND works.issn_l IN ('0021-9525', '0022-1007', '0022-1295', '0270-6474')
       THEN NULL
     ELSE cc.cc_license
   END AS cc_license

@@ -46,13 +46,14 @@ knitr::kable(
 
 ## Counting rules
 
-- **Works.** All works with a DOI whose primary location is a journal in
-  `journals`, published from 2016, of any OpenAlex type. Nothing is excluded
-  in SQL. Filter on `work_type`; research articles are `article` and
-  `review`.
-- **Publication year.** OpenAlex `publication_year`. The Crossref year is
-  kept in `articles.pub_year_crossref` for comparison; Crossref is matched by
-  DOI only, never by date.
+- **Works.** All Crossref records issued from 2016 with an ISSN of a journal in
+  `journals`, as in hoaddata. Preprints and repository copies have no such ISSN
+  and are not included. OpenAlex, joined by DOI, adds the work type, the
+  affiliations and the open access status. Filter on `work_type`; research
+  articles are `article` and `review`, and `unknown` stands for records that
+  OpenAlex does not have.
+- **Publication year.** Year of Crossref `issued`. The OpenAlex year is kept in
+  `articles.pub_year_openalex` for comparison.
 - **Open access.** Every work in a fully OA journal-year is OA. In a hybrid
   journal-year, a work is OA if Crossref has a Creative Commons licence for
   its version of record, whatever its start date, as in hoaddata 0.3 (CC
@@ -72,7 +73,7 @@ knitr::kable(
   work with first-author affiliations in two countries counts in both. Take
   journal totals from `journal_year`, never by summing over countries.
 - **Agreements.** A work is covered by an agreement if its journal is in the
-  agreement, its OpenAlex publication date lies within the agreement period,
+  agreement, its publication date in Crossref lies within the agreement period,
   and its first author's OpenAlex institution is a participating institution,
   one of its children or its parent (`direct`, `child`, `parent`). A parent
   counts only if the agreement lists at least two institutions whose only
@@ -92,6 +93,10 @@ knitr::kable(
   Participating institutions come from the JCT; where it is wrong, a curated
   correction with its source adds or removes institutions
   (`data-raw/manual/institution_corrections.csv`, for example `ieee2025cas`).
+- **Eligible works.** `articles_eligible` in `journal_year` counts every work
+  with at least one such match by first author once. In `journal_year_country`
+  it counts in the country of the matched institution, whichever country the
+  consortium is in.
 - **Journals of an agreement.** Journal-level statistics per agreement
   (`jn_oa(by = "agreement_id")`) count all works in the journals an
   agreement covers, by default only in the years it ran. A journal in
@@ -116,7 +121,7 @@ comparable:
 | Institutions above it | Every direct parent | Only if the agreement lists at least two institutions whose only parent it is (`parent`); otherwise stored as `parent_single` and not counted |
 | Related institutions | Count | Stored as `related`, not counted |
 | Participant lists | JCT | JCT, with curated corrections (`data-raw/manual/institution_corrections.csv`) |
-| Agreement period checked with | Crossref `issued` | OpenAlex publication date |
+| Agreement period checked with | Crossref `issued` | Same |
 | Journals | Hybrid journals | Hybrid and fully OA journals |
 
 hoaddata 0.3 took every institution OpenAlex lists as associated with a

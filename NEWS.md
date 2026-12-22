@@ -5,6 +5,17 @@ transformative agreements, hybrid and fully open access, and implements the
 data model in `draft_implementation.md`. hoaddata 0.3 stays available
 unchanged for code that relies on its tables.
 
+* Crossref now decides which works are in `articles`, as in hoaddata: a record
+  counts if one of its ISSNs belongs to a journal, in the year of `issued`.
+  Before, OpenAlex named the journal, and repository copies (e.g. of RWTH
+  Aachen, Jülich, Bayreuth) counted as subscription articles in hybrid
+  journals. OpenAlex adds affiliations, work types and the open access status.
+  `pub_year_openalex` replaces `pub_year_crossref`, records without an OpenAlex
+  work have the `work_type` `unknown`, and `is_in_crossref` is always `TRUE`.
+* `journal_year` and `journal_year_country` count the works eligible under an
+  agreement by first author (`articles_eligible`, `articles_oa_eligible`). By
+  country, the matched institution decides, not the consortium: articles from
+  New Zealand count there, although the Australian consortium CAUL negotiates.
 * Corrected participants: the Max Planck Society in eight agreements,
   Federation University Australia in eight and Forschungszentrum Jülich in
   `sage2026gac` were listed under ROR IDs without articles. The mistyped
@@ -18,8 +29,8 @@ unchanged for code that relies on its tables.
 * Agreement coverage: new reference table `agreement_institutions` (JCT
   institutions with ROR IDs), article-level `article_agreements` in BigQuery
   (matches by corresponding or first author, direct, child, parent or related
-  institution per OpenAlex, with the OpenAlex publication date within the
-  agreement period) and the aggregate
+  institution per OpenAlex, with the Crossref publication date
+  (`articles.pub_date`) within the agreement period) and the aggregate
   `agreement_journal_year` (direct, child and parent matches; related ones
   are kept for comparison only). Agreements missing
   from ESAC get an inferred period (`agreements.is_period_inferred`).

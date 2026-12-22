@@ -1,10 +1,10 @@
 test_that("jn_sql() fills in datasets and years", {
   config <- jn_bq_config(project = "p", dataset = "d", openalex = "o.w", crossref = "c.s")
   sql <- jn_sql("articles", config, year_min = 2016L, year_max = 2026L)
-  expect_match(sql, "`p.d.journals`", fixed = TRUE)
+  expect_match(sql, "`p.d.journal_issns`", fixed = TRUE)
   expect_match(sql, "`o.w.works`", fixed = TRUE)
   expect_match(sql, "`c.s.snapshot`", fixed = TRUE)
-  expect_match(sql, "BETWEEN 2016 AND 2026", fixed = TRUE)
+  expect_match(sql, "BETWEEN 2016 - 2 AND 2026 + 1", fixed = TRUE)
   expect_no_match(sql, "{{", fixed = TRUE)
 })
 
@@ -24,7 +24,7 @@ test_that("filter_jct_sources() keeps all ISSNs of matching sources", {
 
 test_that("articles.sql returns the columns of the schema, in order", {
   sql <- jn_sql("articles")
-  final <- sub(".*\n\\)\n\nSELECT\n(.*?)\nFROM openalex\n.*", "\\1", sql)
+  final <- sub(".*\n\\)\n\nSELECT\n(.*?)\nFROM works\n.*", "\\1", sql)
   lines <- trimws(strsplit(final, ",\n")[[1]])
   columns <- ifelse(
     grepl(" AS ", lines),
@@ -32,6 +32,16 @@ test_that("articles.sql returns the columns of the schema, in order", {
     sub("^[a-z_]+\\.", "", lines)
   )
   expect_equal(columns, jn_schema("articles")$column)
+})
+
+test_that("articles.sql takes its works from Crossref, by ISSN and issued year", {
+  sql <- jn_sql("articles", year_min = 2016L, year_max = 2026L)
+  expect_match(sql, "CROSS JOIN UNNEST(cr.issn) AS record_issn", fixed = TRUE)
+  expect_match(sql, "ON ji.issn = UPPER(record_issn)", fixed = TRUE)
+  expect_match(sql, "FROM record_journals AS rj\n  LEFT JOIN openalex\n", fixed = TRUE)
+  expect_match(sql, "EXTRACT(YEAR FROM cr.issued) AS pub_year,", fixed = TRUE)
+  # Both reads of the snapshot use its partitions
+  expect_length(gregexpr("cr.issued >= DATETIME(2016, 1, 1", sql, fixed = TRUE)[[1]], 2)
 })
 
 test_that("jn_bq_fields() carries schema types and descriptions", {
@@ -109,6 +119,9 @@ test_that("partitioning_changes() detects tables to drop before a rebuild", {
 
 test_that("a parent counts only if the agreement lists two institutions whose only parent it is", {
   sql <- jn_sql("article_agreements")
+  # The period is checked with the date of Crossref, not of OpenAlex
+  expect_match(sql, "    a.pub_date,\n", fixed = TRUE)
+  expect_no_match(sql, "publication_date", fixed = TRUE)
   expect_match(sql, "IF(pc.listed_children >= 2, 'parent', 'parent_single')", fixed = TRUE)
   expect_match(sql, "COUNT(DISTINCT IF(n_parents = 1, inst_id, NULL)) AS listed_children", fixed = TRUE)
   expect_match(jn_sql("agreement_journal_year"), "match_type IN ('direct', 'child', 'parent')", fixed = TRUE)
@@ -119,4 +132,14 @@ test_that("agreement_articles attributes works to their closest matches", {
   expect_match(sql, "WHERE has_close_match AND match_type IN ('direct', 'child')", fixed = TRUE)
   expect_match(sql, "ror_author AS ror,\n    'parent' AS match_type", fixed = TRUE)
   expect_match(sql, "WHERE NOT has_close_match", fixed = TRUE)
+})
+
+test_that("eligible works count in the country of the matched institution", {
+  sql <- jn_sql("journal_year_country")
+  expect_match(sql, "LOWER(fa.ror) = aa.ror_author", fixed = TRUE)
+  expect_match(sql, "e.country_code = f.country_code", fixed = TRUE)
+  # Built after the matches they read
+  order <- jn_build_order()
+  expect_gt(match("journal_year", order), match("article_agreements", order))
+  expect_gt(match("journal_year_country", order), match("article_agreements", order))
 })

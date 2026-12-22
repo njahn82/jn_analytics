@@ -20,7 +20,7 @@ test_that("column names follow the naming conventions", {
   expect_all_true(grepl("^(is|has)_", booleans))
   counts <- setdiff(
     schema$column[schema$type == "integer"],
-    c("pub_year", "pub_year_crossref", "pub_year_min", "pub_year_max", "oa_flip_year")
+    c("pub_year", "pub_year_openalex", "pub_year_min", "pub_year_max", "oa_flip_year")
   )
   # Aggregates count articles; per-article counts start with `n_`
   expect_all_true(grepl("^(articles|n_)", counts))

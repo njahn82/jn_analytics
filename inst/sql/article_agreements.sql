@@ -2,9 +2,9 @@
 -- the institution of their corresponding or first author.
 --
 -- A work matches an agreement if its journal is in the agreement, it was
--- published within the agreement period (OpenAlex publication date only;
--- Crossref `issued` is deliberately not used), and the
--- author's OpenAlex institution relates to a participating institution:
+-- published within the agreement period (Crossref `issued`, like the
+-- publication year), and the author's OpenAlex institution relates to a
+-- participating institution:
 -- `direct` (same), `child` (part of it, any depth), `parent` (contains it) or
 -- `related`. A parent is an umbrella organisation (e.g. CSIC, Chinese
 -- Academy of Sciences) only if the agreement lists at least two institutions
@@ -87,7 +87,7 @@ authors AS (
     a.doi,
     a.pub_year,
     a.issn_l,
-    SAFE_CAST(w.publication_date AS DATE) AS pub_date,
+    a.pub_date,
     author_role,
     i.id AS inst_id,
     LOWER(i.ror) AS ror_author
@@ -101,7 +101,8 @@ authors AS (
     IF(COALESCE(au.is_corresponding, FALSE), ['corresponding'], CAST([] AS ARRAY<STRING>))
   )) AS author_role
   WHERE
-    w.publication_year BETWEEN {{year_min}} AND {{year_max}}
+    -- as in articles.sql: the OpenAlex year can differ from `pub_year`
+    w.publication_year BETWEEN {{year_min}} - 2 AND {{year_max}} + 1
     AND i.ror IS NOT NULL
 )
 
