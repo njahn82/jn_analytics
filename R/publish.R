@@ -130,7 +130,8 @@ jn_publish <- function(path, tables = jn_publish_tables(),
 jn_publish_tables <- function() {
   c(
     "journals", "journal_issns", "agreements", "agreement_journals",
-    "agreement_institutions", "kb_institutions", "portfolios", "openapc", "journal_year",
+    "agreement_institutions", "kb_institutions", "institutions", "portfolios",
+    "openapc", "journal_year",
     "journal_year_country", "journal_year_license",
     "journal_year_country_license", "agreement_journal_year",
     "agreement_institution_year", jn_article_tables()

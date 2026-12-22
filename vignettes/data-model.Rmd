@@ -101,6 +101,9 @@ knitr::kable(
   publisher, access and licence, and lists of countries, institutions and
   agreements. Unnest a list to count by it, for example in DuckDB with
   `unnest(country_codes)`. A work then counts once for each entry.
+- **Names of institutions.** `institutions` has one name per ROR ID. Join it to
+  `article_first_authors`, `agreement_articles` or `article_overview` by `ror`.
+  `agreement_institutions` keeps the names of the agreement lists.
 - **Reported articles.** `openapc` lists articles that institutions reported to
   OpenAPC. Join it to `agreement_articles` by `doi`. An article that is missing
   there can still have been funded: reporting is voluntary and comes with a delay.

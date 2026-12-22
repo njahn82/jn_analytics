@@ -65,7 +65,7 @@ test_that("aggregate templates return the schema columns, in order", {
     lines <- trimws(strsplit(select, ",\n")[[1]])
     ifelse(grepl(" AS ", lines), sub(".* AS ([a-z_]+)$", "\\1", lines), sub("^[a-z_]+\\.", "", lines))
   }
-  for (name in c("journal_year", "journal_year_country", "journal_year_license", "journal_year_country_license", "agreement_journal_year", "agreement_articles", "agreement_institution_year", "article_overview")) {
+  for (name in c("journal_year", "journal_year_country", "journal_year_license", "journal_year_country_license", "agreement_journal_year", "agreement_articles", "agreement_institution_year", "article_overview", "institutions")) {
     expect_equal(final_columns(jn_sql(name)), jn_schema(name)$column, label = name)
   }
 })
@@ -143,6 +143,13 @@ test_that("article_overview keeps lists sorted, complete and in the schema", {
   fields <- jn_bq_fields("article_overview")
   modes <- vapply(fields, `[[`, "", "mode")
   expect_equal(vapply(fields, `[[`, "", "name")[modes == "REPEATED"], lists)
+})
+
+test_that("institutions covers first authors and participants, one row per ROR ID", {
+  sql <- jn_sql("institutions")
+  expect_match(sql, "article_first_authors", fixed = TRUE)
+  expect_match(sql, "agreement_institutions", fixed = TRUE)
+  expect_match(sql, "PARTITION BY LOWER(ror)", fixed = TRUE)
 })
 
 test_that("eligible works count in the country of the matched institution", {

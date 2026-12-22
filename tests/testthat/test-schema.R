@@ -5,7 +5,7 @@ test_that("the schema covers all tables of the data model", {
     "portfolios", "articles", "article_first_authors", "journal_year", "journal_year_country",
     "journal_year_country_license", "journal_year_license", "release",
     "agreement_articles", "agreement_institution_year", "kb_institutions", "openapc",
-    "article_overview"
+    "article_overview", "institutions"
   ))
   schema <- jn_schema()
   expect_in(schema$type, c("string", "integer", "boolean", "date", "string list"))

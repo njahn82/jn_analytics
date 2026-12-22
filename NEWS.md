@@ -25,6 +25,10 @@ unchanged for code that relies on its tables.
   access and licence, and as lists the countries and institutions of the first
   author and the agreements that cover it. It serves the data viewer of the
   dashboard, where every number leads to its articles.
+* New table `institutions`: one name per ROR ID, with other names, country and
+  type from OpenAlex, for all institutions of first authors and all participants
+  of agreements. Names were only in `agreement_institutions` before, where they
+  differ between lists and most institutions are missing.
 * New table `openapc`: the articles that institutions reported to OpenAPC, with an
   article processing charge or under an agreement, by DOI. Compare it with
   `agreement_articles` to see how many eligible articles are on record there.

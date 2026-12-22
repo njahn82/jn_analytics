@@ -30,6 +30,11 @@ kb_institutions,is_university_hospital,boolean,FALSE,,"University hospital, coun
 kb_institutions,kb_group_id,string,FALSE,,"KB ID of the top level: the Max Planck Society or the Fraunhofer-Gesellschaft for their institutes, otherwise `kb_id`"
 kb_institutions,kb_group,string,FALSE,,"Name of the top level in the KB, e.g. the university together with its hospital"
 kb_institutions,kb_unit,string,FALSE,,University hospital or institute the ROR ID stands for within `kb_group`; `NA` = the ROR ID is that of the group itself
+institutions,ror,string,TRUE,,"ROR ID, full URL"
+institutions,name,string,FALSE,,"Name in OpenAlex, mostly the English one. Use it instead of `agreement_institutions.inst_name`, which differs between lists"
+institutions,other_names,string list,FALSE,,"Acronyms and names in other languages, from OpenAlex; empty if none"
+institutions,country_code,string,FALSE,,"Country of the institution, ISO 3166-1 alpha-2"
+institutions,type,string,FALSE,,"Type in OpenAlex, from ROR: `education`, `healthcare`, `facility`, `company`, `government`, `nonprofit`, `archive`, `funder` or `other`"
 portfolios,portfolio_id,string,TRUE,,"Page slug, e.g. `wiley`"
 portfolios,portfolio_label,string,FALSE,,"Page title, e.g. `Wiley`"
 portfolios,agreement_id,string,TRUE,agreements.agreement_id,ESAC ID of an agreement on this page (→ `agreements`). The page's journals are those of its agreements in `agreement_journals`

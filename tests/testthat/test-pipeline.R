@@ -22,4 +22,6 @@ test_that("the targets pipeline is valid and builds tables in order", {
   expect_equal(upstream("export_articles"), "bq_articles")
   expect_contains(upstream("bq_agreement_institution_year"), "bq_agreement_articles")
   expect_contains(upstream("export_tables"), "bq_agreement_institution_year")
+  expect_contains(upstream("bq_institutions"), "bq_article_first_authors")
+  expect_contains(upstream("export_tables"), "bq_institutions")
 })

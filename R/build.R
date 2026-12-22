@@ -190,7 +190,7 @@ set_bq_descriptions <- function(tbl, name) {
 #' `journal_year`, `journal_year_country`, `journal_year_license`,
 #' `journal_year_country_license`, `article_agreements`,
 #' `agreement_journal_year`, `agreement_articles`,
-#' `agreement_institution_year` and `article_overview`.
+#' `agreement_institution_year`, `article_overview` and `institutions`.
 #'
 #' @inheritParams jn_build_table
 #' @param tables Tables to build, in this order. Defaults to all.
@@ -223,6 +223,7 @@ jn_build_order <- function() {
     "articles", "article_first_authors", "article_agreements",
     "journal_year", "journal_year_country", "journal_year_license",
     "journal_year_country_license", "agreement_journal_year",
-    "agreement_articles", "agreement_institution_year", "article_overview"
+    "agreement_articles", "agreement_institution_year", "article_overview",
+    "institutions"
   )
 }

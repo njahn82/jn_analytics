@@ -316,7 +316,9 @@ works count, an article without a record can no longer appear as subscription.
 
 ## 8. Institution names differ between agreement lists, some are wrong
 
-- [ ] Fixed
+- [x] Names to show come from the new table `institutions`, see 11
+- [ ] Wrong ROR IDs in the lists: where the ID and not the name is wrong, the match is
+      wrong too
 
 `agreement_institutions` takes `inst_name` from the lists as it is. In the
 agreements of German consortia, 634 of 1,097 ROR IDs have more than one name, up
@@ -449,7 +451,12 @@ pipeline should add it, which makes the article files larger.
 
 ## 11. Most institutions have no name in the release
 
-- [ ] Fixed
+- [x] Fixed in the code: new table `institutions`, one name per ROR ID from OpenAlex
+- [x] The dashboard uses it since 22 December 2026, from a copy in its folder `data/`,
+      and lists all institutions of first authors
+- [ ] After the build the dashboard reads the table from the release
+
+The figures below describe the release of 18 November 2026.
 
 `article_first_authors` has a ROR ID for the first author's institutions, but
 no name. Names are only in `agreement_institutions`, so an institution without

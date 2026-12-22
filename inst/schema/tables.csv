@@ -5,6 +5,7 @@ agreements,one row per transformative agreement
 agreement_journals,one row per agreement and journal
 agreement_institutions,one row per agreement and participating institution
 kb_institutions,"one row per ROR ID of a German institution, with its coding by the Kompetenznetzwerk Bibliometrie"
+institutions,one row per ROR ID of a first-author institution or a participant of an agreement
 portfolios,one row per dashboard page and agreement (ESAC ID); journals via agreement_journals
 openapc,one row per article an institution has reported to OpenAPC
 articles,one row per work with a DOI

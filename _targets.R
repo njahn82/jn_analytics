@@ -78,7 +78,7 @@ bq_tables <- c(
   "articles", "article_first_authors", "journal_year", "journal_year_country",
   "journal_year_license", "journal_year_country_license", "article_agreements",
   "agreement_journal_year", "agreement_articles", "agreement_institution_year",
-  "article_overview"
+  "article_overview", "institutions"
 )
 
 list(
@@ -159,6 +159,9 @@ list(
     "sql_article_overview", "bq_articles", "bq_article_first_authors",
     "bq_article_agreements", "bq_agreement_articles", "upload_journals"
   )),
+  bq_step("institutions", c(
+    "sql_institutions", "bq_article_first_authors", "snapshots", "upload_agreement_institutions"
+  )),
 
   # Parquet export into parquet/ (not in git), in the layout of the Hugging
   # Face dataset: one file per table, article tables split by year. One
@@ -172,7 +175,7 @@ list(
         bq_journal_year,
         bq_journal_year_country, bq_journal_year_license,
         bq_journal_year_country_license, bq_agreement_journal_year,
-        bq_agreement_institution_year
+        bq_agreement_institution_year, bq_institutions
       )
       jn_publish("parquet", tables = setdiff(jn_publish_tables(), jn_article_tables()))
     },
