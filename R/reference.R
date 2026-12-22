@@ -1,7 +1,7 @@
 #' Build the reference tables
 #'
 #' Rebuilds `journals`, `journal_issns`, `agreements`, `agreement_journals`,
-#' `agreement_institutions` and `portfolios` from the raw Journal Checker Tool (JCT) and ESAC files in
+#' `agreement_institutions`, `kb_institutions` and `portfolios` from the raw Journal Checker Tool (JCT) and ESAC files in
 #' `raw_dir`, validates them against [jn_schema()] and checks that every
 #' `issn_l` and `agreement_id` resolves.
 #'
@@ -24,11 +24,13 @@
 #'   (`manual/institution_corrections.csv`: participating institutions to add
 #'   to or remove from an agreement, with the source). A correction that no
 #'   longer applies, because the JCT has changed, stops the build.
+#' - `kb_institutions.csv`: German institutions as coded by the Kompetenznetzwerk
+#'   Bibliometrie, written by [jn_fetch_kb_institutions()].
 #'
 #' @param raw_dir Directory with the raw files.
 #' @param quiet If `FALSE`, report coverage diagnostics.
 #'
-#' @return A named list of six tibbles, plus a `diagnostics` element listing
+#' @return A named list of seven tibbles, plus a `diagnostics` element listing
 #'   journal-list rows without ISSN-L and institutions without ROR ID.
 #' @export
 jn_update_reference <- function(raw_dir = "data-raw", quiet = FALSE) {
@@ -72,12 +74,17 @@ jn_update_reference <- function(raw_dir = "data-raw", quiet = FALSE) {
     inputs$portfolios, agreements, aj$table, inputs$publisher_names
   )
 
+  kb_institutions <- build_kb_institutions(
+    inputs$kb_institutions, inputs$kb_additions
+  )
+
   out <- list(
     journals = journals,
     journal_issns = journal_issns,
     agreements = agreements,
     agreement_journals = aj$table,
     agreement_institutions = ai$table,
+    kb_institutions = kb_institutions,
     portfolios = portfolios
   )
   validate_reference(out)
@@ -90,6 +97,7 @@ jn_update_reference <- function(raw_dir = "data-raw", quiet = FALSE) {
       "*" = "{sum(journals$oa_model == 'hybrid', na.rm = TRUE)} hybrid, {sum(journals$oa_model == 'full_oa', na.rm = TRUE)} fully OA, {sum(is.na(journals$oa_model))} not yet classified",
       "*" = "{nrow(agreements)} agreements ({sum(agreements$is_period_inferred)} with inferred period, {sum(is.na(agreements$start_date))} without), {nrow(aj$table)} agreement-journal links",
       "*" = "{nrow(ai$table)} agreement-institution links ({length(unique(ai$table$ror))} institutions)",
+      "*" = "{nrow(kb_institutions)} ROR IDs of German institutions coded by the KB",
       "*" = "{length(unique(portfolios$portfolio_id))} portfolios",
       "!" = "{nrow(aj$unmatched)} JCT journal-list row{?s} without ISSN-L ({n_unmatched} distinct journal{?s})",
       "!" = "{nrow(ai$no_ror)} JCT institution row{?s} without a valid ROR ID, not matchable"
@@ -182,6 +190,15 @@ read_reference_inputs <- function(raw_dir) {
     agreement_publishers = read("manual/agreement_publishers.csv", col_types = chr),
     portfolios = read("manual/portfolios.csv", col_types = chr),
     institution_corrections = read("manual/institution_corrections.csv", col_types = chr),
+    kb_institutions = read("kb_institutions.csv", col_types = readr::cols(
+      first_year = readr::col_integer(),
+      last_year = readr::col_integer(),
+      .default = readr::col_character()
+    )),
+    kb_additions = read("manual/kb_institutions.csv", col_types = readr::cols(
+      is_university_hospital = readr::col_logical(),
+      .default = readr::col_character()
+    )),
     jct_inst = read("jct_inst_all.csv", col_types = readr::cols(
       time_last_seen = readr::col_datetime(),
       .default = readr::col_character()
@@ -257,11 +274,15 @@ build_agreement_journals <- function(jct_jn, legacy_jct, issn_map, exclusions) {
 
   # The current JCT export is not a superset of the hoaddata 0.3 links: some
   # agreements dropped out, and some journal lists changed. Keeping the legacy
-  # links means a journal, once listed, stays in the agreement.
+  # links means a journal, once listed, stays in the agreement. OpenAlex has
+  # changed some ISSN-Ls since, so they go through the ISSN map as well.
   legacy <- legacy_jct |>
     dplyr::transmute(
       agreement_id = .data$esac_id,
-      issn_l = normalize_issn(.data$issn_l),
+      issn_l = dplyr::coalesce(
+        lookup_issn_l(.data$issn_l, .data$issn_l, issn_map),
+        normalize_issn(.data$issn_l)
+      ),
       last_seen = as.Date(NA)
     )
 
@@ -327,6 +348,14 @@ build_agreements <- function(agreement_ids, esac, agreement_publishers,
   id_year <- suppressWarnings(as.integer(sub("^[a-z]+([0-9]{4}).*$", "\\1", out$agreement_id)))
   seen_year <- seen$seen_year[match(out$agreement_id, seen$agreement_id)]
   infer <- is.na(out$start_date) & is.na(out$end_date) & !is.na(id_year) & !is.na(seen_year)
+  # A mistyped ID such as kar52025bibsam would give a period in the year 5202
+  odd_year <- out$agreement_id[infer & !dplyr::between(id_year, 2010L, 2035L)]
+  if (length(odd_year) > 0) {
+    cli::cli_abort(c(
+      "Agreement ID{?s} with a year outside 2010 to 2035: {.val {odd_year}}",
+      "i" = "Exclude mistyped IDs in {.file manual/exclusions.csv}."
+    ))
+  }
   out$is_period_inferred <- infer
   out$start_date[infer] <- as.Date(paste0(id_year[infer], "-01-01"))
   out$end_date[infer] <- as.Date(paste0(pmax(seen_year[infer], id_year[infer]), "-12-31"))
@@ -560,7 +589,7 @@ build_portfolios <- function(portfolio_config, agreements, agreement_journals,
 jn_save_reference <- function(ref, dir = "data") {
   tables <- c(
     "journals", "journal_issns", "agreements", "agreement_journals",
-    "agreement_institutions", "portfolios"
+    "agreement_institutions", "kb_institutions", "portfolios"
   )
   dir.create(dir, showWarnings = FALSE)
   files <- vapply(tables, function(name) {

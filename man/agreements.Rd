@@ -18,8 +18,8 @@ A tibble with 8 columns:
 }
 }
 \source{
-ESAC Transformative Agreement Registry
-(\url{https://esac-initiative.org/about/transformative-agreements/agreement-registry/}).
+OA Forward Registry of Open Publishing Agreements, formerly the ESAC
+registry (\url{https://oaforward.org/portfolio/registry-of-open-publishing-agreements/}).
 }
 \usage{
 agreements
@@ -36,6 +36,7 @@ Other reference tables:
 \code{\link{agreement_journals}},
 \code{\link{journal_issns}},
 \code{\link{journals}},
+\code{\link{kb_institutions}},
 \code{\link{portfolios}}
 }
 \concept{reference tables}

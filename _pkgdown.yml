@@ -51,6 +51,7 @@ reference:
       - agreements
       - agreement_journals
       - agreement_institutions
+      - kb_institutions
       - portfolios
 
   - title: Analysis
@@ -80,6 +81,9 @@ reference:
       - jn_update_reference
       - jn_save_reference
       - jn_fetch_openalex_sources
+      - jn_fetch_kb_institutions
+      - jn_fetch_openapc
+      - jn_read_openapc
       - jn_upload_reference
       - jn_build
       - jn_build_table

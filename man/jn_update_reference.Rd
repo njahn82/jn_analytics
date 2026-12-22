@@ -12,12 +12,12 @@ jn_update_reference(raw_dir = "data-raw", quiet = FALSE)
 \item{quiet}{If \code{FALSE}, report coverage diagnostics.}
 }
 \value{
-A named list of six tibbles, plus a \code{diagnostics} element listing
+A named list of seven tibbles, plus a \code{diagnostics} element listing
 journal-list rows without ISSN-L and institutions without ROR ID.
 }
 \description{
 Rebuilds \code{journals}, \code{journal_issns}, \code{agreements}, \code{agreement_journals},
-\code{agreement_institutions} and \code{portfolios} from the raw Journal Checker Tool (JCT) and ESAC files in
+\code{agreement_institutions}, \code{kb_institutions} and \code{portfolios} from the raw Journal Checker Tool (JCT) and ESAC files in
 \code{raw_dir}, validates them against \code{\link[=jn_schema]{jn_schema()}} and checks that every
 \code{issn_l} and \code{agreement_id} resolves.
 }
@@ -41,5 +41,7 @@ corrections of the JCT institution lists
 (\code{manual/institution_corrections.csv}: participating institutions to add
 to or remove from an agreement, with the source). A correction that no
 longer applies, because the JCT has changed, stops the build.
+\item \code{kb_institutions.csv}: German institutions as coded by the Kompetenznetzwerk
+Bibliometrie, written by \code{\link[=jn_fetch_kb_institutions]{jn_fetch_kb_institutions()}}.
 }
 }

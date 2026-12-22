@@ -39,6 +39,28 @@ test_that("build_agreement_journals() keeps legacy links and drops exclusions", 
   expect_equal(aj$unmatched$journal_name, "Unknown")
 })
 
+test_that("build_agreement_journals() maps old ISSN-Ls of legacy links", {
+  # OpenAlex has given the journal another ISSN-L since hoaddata 0.3
+  issn_map <- tibble::tibble(
+    issn = c("1745-8323", "1759-5061"),
+    issn_l = c("1745-8323", "1745-8323")
+  )
+  jct <- tibble::tibble(
+    esac_id = "sn2025x", journal_name = "Nephrology", issn_print = "1759-5061",
+    issn_online = NA_character_, time_last_seen = as.POSIXct("2026-11-09", tz = "UTC")
+  )
+  legacy <- tibble::tibble(
+    esac_id = c("sn2021x", "sn2025x", "sn2021x"),
+    issn_l = c("1759-5061", "1759-5061", "2153-2184")
+  )
+  exclusions <- tibble::tibble(type = character(), value = character())
+
+  aj <- build_agreement_journals(jct, legacy, issn_map, exclusions)
+
+  expect_equal(aj$table$agreement_id, c("sn2021x", "sn2021x", "sn2025x"))
+  expect_equal(aj$table$issn_l, c("1745-8323", "2153-2184", "1745-8323"))
+})
+
 test_that("build_portfolios() lists the agreements of each publisher page", {
   agreements <- tibble::tibble(
     agreement_id = c("tf2021x", "tf2024y", "wiley2019deal"),
@@ -111,6 +133,20 @@ test_that("build_agreements() infers the period of agreements missing from ESAC"
   expect_equal(out$end_date, as.Date(c("2023-12-31", "2026-12-31")))
 })
 
+test_that("build_agreements() stops at mistyped years in agreement IDs", {
+  esac <- tibble::tibble(
+    id = "kar2025x", publisher = "Karger", organization = "X", country = "Sweden",
+    start_date = as.POSIXct("2025-01-01", tz = "UTC"),
+    end_date = as.POSIXct("2029-12-31", tz = "UTC")
+  )
+  last_seen <- tibble::tibble(agreement_id = "kar52025x", last_seen = as.Date("2026-11-09"))
+  prefixes <- tibble::tibble(prefix = "kar5", publisher = "Karger")
+  expect_snapshot(
+    build_agreements("kar52025x", esac, prefixes, NULL, last_seen),
+    error = TRUE
+  )
+})
+
 test_that("build_agreement_institutions() merges sources and drops invalid RORs", {
   jct <- tibble::tibble(
     esac_id = c("a1", "a1", "a1"),
@@ -177,11 +213,12 @@ test_that("jn_save_reference() writes one .rda per reference table", {
   ref <- list(
     journals = journals, journal_issns = journal_issns, agreements = agreements,
     agreement_journals = agreement_journals,
-    agreement_institutions = agreement_institutions, portfolios = portfolios,
+    agreement_institutions = agreement_institutions,
+    kb_institutions = kb_institutions, portfolios = portfolios,
     diagnostics = list()
   )
   files <- jn_save_reference(ref, dir)
-  expect_equal(basename(files), paste0(names(ref)[1:6], ".rda"))
+  expect_equal(basename(files), paste0(names(ref)[1:7], ".rda"))
   env <- new.env()
   load(files[1], envir = env)
   expect_equal(env$journals, journals)

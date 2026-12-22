@@ -5,6 +5,48 @@ transformative agreements, hybrid and fully open access, and implements the
 data model in `draft_implementation.md`. hoaddata 0.3 stays available
 unchanged for code that relies on its tables.
 
+* Crossref now decides which works are in `articles`, as in hoaddata: a record
+  counts if one of its ISSNs belongs to a journal, in the year of `issued`.
+  Before, OpenAlex named the journal, and repository copies (e.g. of RWTH
+  Aachen, Jülich, Bayreuth) counted as subscription articles in hybrid
+  journals. OpenAlex adds affiliations, work types and the open access status.
+  `pub_year_openalex` replaces `pub_year_crossref`, records without an OpenAlex
+  work have the `work_type` `unknown`, and `is_in_crossref` is always `TRUE`.
+* Journals from the hoaddata lists go through the ISSN map, as OpenAlex has given
+  585 of them another ISSN-L since. 570 were in `journals` twice, and 581 had no
+  `oa_model`. Every journal has one now.
+* The export tries again if a download from BigQuery fails or is incomplete, and
+  the build workflow keeps its state after an error, so that the next run does
+  not build the finished tables again.
+* `journal_year` and `journal_year_country` count the works eligible under an
+  agreement by first author (`articles_eligible`, `articles_oa_eligible`). By
+  country, the matched institution decides, not the consortium: articles from
+  New Zealand count there, although the Australian consortium CAUL negotiates.
+* New reference table `kb_institutions`: German institutions and their sectors as
+  coded by the Kompetenznetzwerk Bibliometrie (KB), by ROR ID. University
+  hospitals count with their university, Max Planck and Fraunhofer institutes
+  with their society; `kb_unit` keeps the hospital or institute. `jn_fetch_kb_institutions()` updates
+  the source file.
+* New table `article_overview`: one row per work with its journal, publisher,
+  access and licence, and as lists the countries and institutions of the first
+  author and the agreements that cover it. It serves the data viewer of the
+  dashboard, where every number leads to its articles.
+* New table `institutions`: one name per ROR ID, with other names, country and
+  type from OpenAlex, for all institutions of first authors and all participants
+  of agreements. Names were only in `agreement_institutions` before, where they
+  differ between lists and most institutions are missing.
+* New table `openapc`: the articles that institutions reported to OpenAPC, with an
+  article processing charge or under an agreement, by DOI. Compare it with
+  `agreement_articles` to see how many eligible articles are on record there.
+  The table is under the ODbL. `jn_fetch_openapc()` updates the source file.
+* Agreement dates, countries and lead institutions come from the OA Forward
+  Registry of December 2026, which succeeds the ESAC registry: 113 agreements
+  have another period, and only 2 periods are still inferred (149 before).
+* Corrected participants: the Max Planck Society in eight agreements,
+  Federation University Australia in eight and Forschungszentrum Jülich in
+  `sage2026gac` were listed under ROR IDs without articles. The mistyped
+  agreement `kar52025bibsam` is excluded, and the build stops at agreement IDs
+  with a year outside 2010 to 2035.
 * The build runs as a `targets` pipeline (`_targets.R`): only steps whose
   inputs changed rerun (raw files, SQL templates, Crossref/OpenAlex snapshots,
   calendar year). GitHub Actions runs it on demand (`build.yaml`) and checks the
@@ -13,8 +55,8 @@ unchanged for code that relies on its tables.
 * Agreement coverage: new reference table `agreement_institutions` (JCT
   institutions with ROR IDs), article-level `article_agreements` in BigQuery
   (matches by corresponding or first author, direct, child, parent or related
-  institution per OpenAlex, with the OpenAlex publication date within the
-  agreement period) and the aggregate
+  institution per OpenAlex, with the Crossref publication date
+  (`articles.pub_date`) within the agreement period) and the aggregate
   `agreement_journal_year` (direct, child and parent matches; related ones
   are kept for comparison only). Agreements missing
   from ESAC get an inferred period (`agreements.is_period_inferred`).

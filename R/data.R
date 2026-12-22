@@ -34,8 +34,8 @@
 #' by `is_period_inferred`.
 #'
 #' @format `r rd_format("agreements")`
-#' @source ESAC Transformative Agreement Registry
-#'   (<https://esac-initiative.org/about/transformative-agreements/agreement-registry/>).
+#' @source OA Forward Registry of Open Publishing Agreements, formerly the ESAC
+#'   registry (<https://oaforward.org/portfolio/registry-of-open-publishing-agreements/>).
 #' @family reference tables
 "agreements"
 
@@ -60,6 +60,23 @@
 #' @source cOAlition S Journal Checker Tool.
 #' @family reference tables
 "agreement_institutions"
+
+#' German institutions as coded by the Kompetenznetzwerk Bibliometrie
+#'
+#' Which institution and sector the Kompetenznetzwerk Bibliometrie (KB) assigns
+#' to a ROR ID. University hospitals count with their university, and the
+#' institutes of Max Planck and Fraunhofer with their society; `kb_unit` keeps
+#' the hospital or institute. Use it to
+#' group articles by first-author ROR ID; the match of articles to agreements
+#' does not depend on it. A few ROR IDs missing from the KB are added in
+#' `data-raw/manual/kb_institutions.csv`.
+#'
+#' @format `r rd_format("kb_institutions")`
+#' @source Kompetenznetzwerk Bibliometrie, dataset `oal_b_20260626`
+#'   (<https://orion-dbs.community/collections/kb-openbib/>). The KB publishes
+#'   the coding under CC0 in OPENBIB (<https://zenodo.org/records/18429476>).
+#' @family reference tables
+"kb_institutions"
 
 #' Dashboard portfolios
 #'

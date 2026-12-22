@@ -20,7 +20,8 @@ frozen release if the folder is frozen. A release tag such as
 calls do not update it. \code{"latest"} lifts the freeze.}
 
 \item{tables}{\code{"default"} for all tables except the large article tables
-(\code{articles}, \code{article_first_authors}, \code{article_agreements}), \code{"all"}, or
+(\code{articles}, \code{article_first_authors}, \code{article_agreements},
+\code{article_overview}), \code{"all"}, or
 table names. Tables already in the folder are kept and updated too.}
 
 \item{repo}{Hugging Face dataset repository.}

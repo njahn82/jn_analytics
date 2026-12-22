@@ -4,11 +4,15 @@ journal_issns,one row per ISSN
 agreements,one row per transformative agreement
 agreement_journals,one row per agreement and journal
 agreement_institutions,one row per agreement and participating institution
+kb_institutions,"one row per ROR ID of a German institution, with its coding by the Kompetenznetzwerk Bibliometrie"
+institutions,one row per ROR ID of a first-author institution or a participant of an agreement
 portfolios,one row per dashboard page and agreement (ESAC ID); journals via agreement_journals
+openapc,one row per article an institution has reported to OpenAPC
 articles,one row per work with a DOI
 article_first_authors,"one row per work, first-author institution and country"
 article_agreements,"one row per work, agreement, author role and institution match"
 agreement_articles,"one row per eligible work, agreement, participating institution and author role, with journal and OA status"
+article_overview,"one row per work, with journal, access, countries, institutions and agreements, to count and list articles without joins"
 journal_year,"works per journal, year and work type"
 journal_year_country,"as journal_year, per first-author country"
 journal_year_license,"works per journal, year, work type and CC licence"

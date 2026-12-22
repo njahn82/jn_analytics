@@ -4,10 +4,11 @@ test_that("the schema covers all tables of the data model", {
     "agreement_institutions", "article_agreements", "agreement_journal_year",
     "portfolios", "articles", "article_first_authors", "journal_year", "journal_year_country",
     "journal_year_country_license", "journal_year_license", "release",
-    "agreement_articles", "agreement_institution_year"
+    "agreement_articles", "agreement_institution_year", "kb_institutions", "openapc",
+    "article_overview", "institutions"
   ))
   schema <- jn_schema()
-  expect_in(schema$type, c("string", "integer", "boolean", "date"))
+  expect_in(schema$type, c("string", "integer", "boolean", "date", "string list"))
   expect_equal(anyDuplicated(schema[c("table", "column")]), 0)
   expect_all_true(nzchar(schema$description))
   expect_all_true(as.vector(tapply(schema$key, schema$table, any)))
@@ -20,7 +21,7 @@ test_that("column names follow the naming conventions", {
   expect_all_true(grepl("^(is|has)_", booleans))
   counts <- setdiff(
     schema$column[schema$type == "integer"],
-    c("pub_year", "pub_year_crossref", "pub_year_min", "pub_year_max", "oa_flip_year")
+    c("pub_year", "pub_year_openalex", "pub_year_min", "pub_year_max", "oa_flip_year", "period", "euro")
   )
   # Aggregates count articles; per-article counts start with `n_`
   expect_all_true(grepl("^(articles|n_)", counts))
@@ -63,4 +64,21 @@ test_that("jn_validate() knows every match type", {
   expect_no_error(jn_validate(x, "article_agreements"))
   x$match_type[1] <- "grandparent"
   expect_error(jn_validate(x, "article_agreements"), "non-canonical")
+})
+
+test_that("jn_validate() checks list columns", {
+  x <- tibble::tibble(
+    doi = c("10.1/1", "10.1/2"), pub_year = 2025L, issn_l = "0360-0300", title = "ACM Computing Surveys",
+    publisher = "ACM", oa_model = "hybrid", work_type = "article", is_oa = TRUE, cc_license = "CC BY",
+    oa_status = "hybrid", has_orcid = TRUE, has_affiliation = TRUE, has_funder = TRUE, has_abstract = TRUE,
+    country_codes = list(c("DE", "NZ"), character()), rors = list("https://ror.org/01", character()),
+    agreement_ids = list("a1", character()), eligible_country_codes = list("NZ", character()),
+    eligible_through = list("a1 https://ror.org/01", character())
+  )
+  expect_no_error(jn_validate(x, "article_overview"))
+  bad <- x
+  bad$country_codes[[1]] <- "de"
+  expect_error(jn_validate(bad, "article_overview"), "non-canonical")
+  bad$country_codes <- "DE"
+  expect_error(jn_validate(bad, "article_overview"), "must be string list")
 })

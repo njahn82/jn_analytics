@@ -27,7 +27,8 @@ Other reference tables:
 \code{\link{agreement_journals}},
 \code{\link{agreements}},
 \code{\link{journal_issns}},
-\code{\link{journals}}
+\code{\link{journals}},
+\code{\link{kb_institutions}}
 }
 \concept{reference tables}
 \keyword{datasets}

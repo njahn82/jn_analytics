@@ -16,7 +16,7 @@ if (tar_active()) jn_bq_auth()
 
 reference_tables <- c(
   "journals", "journal_issns", "agreements", "agreement_journals",
-  "agreement_institutions", "portfolios"
+  "agreement_institutions", "kb_institutions", "portfolios"
 )
 
 # A BigQuery table built from inst/sql/<name>.sql. `deps` are the targets it
@@ -77,7 +77,8 @@ sql_file <- function(name) {
 bq_tables <- c(
   "articles", "article_first_authors", "journal_year", "journal_year_country",
   "journal_year_license", "journal_year_country_license", "article_agreements",
-  "agreement_journal_year", "agreement_articles", "agreement_institution_year"
+  "agreement_journal_year", "agreement_articles", "agreement_institution_year",
+  "article_overview", "institutions"
 )
 
 list(
@@ -91,6 +92,7 @@ list(
     raw_files,
     c(
       "data-raw/jct_jn_all.csv.gz", "data-raw/jct_inst_all.csv", "data-raw/esac_df.csv",
+      "data-raw/kb_institutions.csv",
       list.files("data-raw/legacy", full.names = TRUE),
       list.files("data-raw/manual", full.names = TRUE)
     ),
@@ -126,19 +128,24 @@ list(
   # One upload per reference table, returning a hash of its content, so a
   # change in one table only reruns the BigQuery steps that read it
   lapply(reference_tables, upload_step),
-  # `articles` only reads the list of journals (`issn_l`), so it depends on
-  # this hash rather than on the whole `journals` table: a change of OA model
-  # or flip year reruns the aggregates, not the article tables
-  tar_target(journal_ids, {
-    upload_journals
-    rlang::hash(sort(reference$journals$issn_l))
+  # Articles reported to OpenAPC: only passed on, no BigQuery step reads them
+  tar_target(openapc_file, "data-raw/openapc.csv.gz", format = "file"),
+  tar_target(upload_openapc, {
+    openapc_file
+    openapc <- jn_read_openapc("data-raw")
+    jn_upload_reference(list(openapc = openapc))
+    rlang::hash(openapc)
   }),
-
-  # BigQuery tables, in dependency order
-  bq_step("articles", c("sql_articles", "journal_ids", "snapshots")),
+  # BigQuery tables, in dependency order. `articles` only reads
+  # `journal_issns`: a change of OA model or flip year in `journals` reruns the
+  # aggregates, not the article tables
+  bq_step("articles", c("sql_articles", "upload_journal_issns", "snapshots")),
   bq_step("article_first_authors", c("sql_article_first_authors", "bq_articles", "snapshots")),
-  bq_step("journal_year", c("sql_journal_year", "bq_articles", "upload_journals")),
-  bq_step("journal_year_country", c("sql_journal_year_country", "bq_articles", "bq_article_first_authors", "upload_journals")),
+  bq_step("journal_year", c("sql_journal_year", "bq_articles", "bq_article_agreements", "upload_journals")),
+  bq_step("journal_year_country", c(
+    "sql_journal_year_country", "bq_articles", "bq_article_first_authors",
+    "bq_article_agreements", "upload_journals"
+  )),
   bq_step("journal_year_license", c("sql_journal_year_license", "bq_articles", "upload_journals")),
   bq_step("journal_year_country_license", c("sql_journal_year_country_license", "bq_articles", "bq_article_first_authors", "upload_journals")),
   bq_step("article_agreements", c(
@@ -148,6 +155,13 @@ list(
   bq_step("agreement_journal_year", c("sql_agreement_journal_year", "bq_article_agreements", "bq_articles", "upload_journals")),
   bq_step("agreement_articles", c("sql_agreement_articles", "bq_article_agreements", "bq_articles", "upload_journals")),
   bq_step("agreement_institution_year", c("sql_agreement_institution_year", "bq_agreement_articles")),
+  bq_step("article_overview", c(
+    "sql_article_overview", "bq_articles", "bq_article_first_authors",
+    "bq_article_agreements", "bq_agreement_articles", "upload_journals"
+  )),
+  bq_step("institutions", c(
+    "sql_institutions", "bq_article_first_authors", "snapshots", "upload_agreement_institutions"
+  )),
 
   # Parquet export into parquet/ (not in git), in the layout of the Hugging
   # Face dataset: one file per table, article tables split by year. One
@@ -157,10 +171,11 @@ list(
     {
       list(
         upload_journals, upload_journal_issns, upload_agreements, upload_agreement_journals,
-        upload_agreement_institutions, upload_portfolios, bq_journal_year,
+        upload_agreement_institutions, upload_kb_institutions, upload_portfolios, upload_openapc,
+        bq_journal_year,
         bq_journal_year_country, bq_journal_year_license,
         bq_journal_year_country_license, bq_agreement_journal_year,
-        bq_agreement_institution_year
+        bq_agreement_institution_year, bq_institutions
       )
       jn_publish("parquet", tables = setdiff(jn_publish_tables(), jn_article_tables()))
     },
@@ -170,13 +185,15 @@ list(
   export_step("article_first_authors"),
   export_step("article_agreements"),
   export_step("agreement_articles"),
+  export_step("article_overview"),
 
   # Upload to Hugging Face, tagged with the build date; reruns only when an
   # exported file changed
   tar_target(hf_release, {
     list(
       export_tables, export_articles, export_article_first_authors,
-      export_article_agreements, export_agreement_articles
+      export_article_agreements, export_agreement_articles,
+      export_article_overview
     )
     jn_upload_hf("parquet")
   })

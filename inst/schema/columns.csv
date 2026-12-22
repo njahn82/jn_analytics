@@ -22,19 +22,42 @@ agreement_institutions,agreement_id,string,TRUE,agreements.agreement_id,→ `agr
 agreement_institutions,ror,string,TRUE,,"ROR ID of a participating institution as listed in the Journal Checker Tool or added by a curated correction (`data-raw/manual/institution_corrections.csv`), full URL"
 agreement_institutions,inst_name,string,FALSE,,Institution name as listed in the Journal Checker Tool or in the curated correction
 agreement_institutions,last_seen,date,FALSE,,Date the institution was last listed for this agreement in the Journal Checker Tool; `NA` if only listed in archived JCT data (hoaddata 0.3) or added by a curated correction
+kb_institutions,ror,string,TRUE,,"ROR ID, full URL"
+kb_institutions,kb_id,string,FALSE,,KB ID of the institution it counts for; for a university hospital the ID of the university
+kb_institutions,kb_name,string,FALSE,,"Name of that institution in the KB, one per institution"
+kb_institutions,kb_sectors,string,FALSE,,"KB sector codes, several joined with `|`, e.g. `uni`, `fh`, `mpg`, `hgf|uni`; `NA` = no current sector. The codes are listed in the data model article"
+kb_institutions,is_university_hospital,boolean,FALSE,,"University hospital, counted with its university as in the KB"
+kb_institutions,kb_group_id,string,FALSE,,"KB ID of the top level: the Max Planck Society or the Fraunhofer-Gesellschaft for their institutes, otherwise `kb_id`"
+kb_institutions,kb_group,string,FALSE,,"Name of the top level in the KB, e.g. the university together with its hospital"
+kb_institutions,kb_unit,string,FALSE,,University hospital or institute the ROR ID stands for within `kb_group`; `NA` = the ROR ID is that of the group itself
+institutions,ror,string,TRUE,,"ROR ID, full URL"
+institutions,name,string,FALSE,,"Name in OpenAlex, mostly the English one. Use it instead of `agreement_institutions.inst_name`, which differs between lists"
+institutions,other_names,string list,FALSE,,"Acronyms and names in other languages, from OpenAlex; empty if none"
+institutions,country_code,string,FALSE,,"Country of the institution, ISO 3166-1 alpha-2"
+institutions,type,string,FALSE,,"Type in OpenAlex, from ROR: `education`, `healthcare`, `facility`, `company`, `government`, `nonprofit`, `archive`, `funder` or `other`"
 portfolios,portfolio_id,string,TRUE,,"Page slug, e.g. `wiley`"
 portfolios,portfolio_label,string,FALSE,,"Page title, e.g. `Wiley`"
 portfolios,agreement_id,string,TRUE,agreements.agreement_id,ESAC ID of an agreement on this page (→ `agreements`). The page's journals are those of its agreements in `agreement_journals`
+openapc,doi,string,TRUE,,DOI in lower case
+openapc,institution,string,FALSE,,"Institution that reported the article, name as in OpenAPC"
+openapc,ror,string,FALSE,,"ROR ID of that institution in OpenAPC, full URL; `NA` = none given"
+openapc,country_code,string,FALSE,,"Country of that institution, ISO 3166-1 alpha-2"
+openapc,period,integer,FALSE,,"Year the institution reported the article for, mostly the year of payment; can differ from `pub_year`"
+openapc,euro,integer,FALSE,,"Amount paid in euros including VAT, rounded; `NA` = not reported, as for most articles under an agreement"
+openapc,is_hybrid,boolean,FALSE,,"Published in a hybrid journal, according to OpenAPC"
+openapc,agreement,string,FALSE,,"Agreement as named in OpenAPC, mostly the `agreement_id` of `agreements`; `NA` = reported with an article processing charge outside an agreement"
+openapc,is_opt_out,boolean,FALSE,,"The authors opted out of open access under the agreement; `NA` = outside an agreement, or not given"
 articles,doi,string,TRUE,,"DOI, lowercase"
-articles,openalex_id,string,FALSE,,OpenAlex work ID
-articles,issn_l,string,FALSE,journals.issn_l,→ `journals`
-articles,pub_year,integer,FALSE,,"Publication year (OpenAlex `publication_year`), used for all counts"
-articles,pub_year_crossref,integer,FALSE,,"Year of Crossref `issued`, for comparison only; can differ from `pub_year`. `NA` if not in Crossref"
-articles,work_type,string,FALSE,,"OpenAlex work type, e.g. `article`, `review`, `editorial`, `letter`"
-articles,is_in_crossref,boolean,FALSE,,"DOI has a Crossref record; if `FALSE`, all Crossref-based columns are `FALSE` or `0`"
+articles,openalex_id,string,FALSE,,OpenAlex work ID; `NA` if OpenAlex does not have the DOI
+articles,issn_l,string,FALSE,journals.issn_l,"→ `journals`, found through the ISSNs of the Crossref record (`journal_issns`)"
+articles,pub_year,integer,FALSE,,"Publication year (Crossref `issued`), used for all counts"
+articles,pub_date,date,FALSE,,"Publication date (Crossref `issued`), used to check agreement periods. The first day of the month or year if Crossref has no exact date"
+articles,pub_year_openalex,integer,FALSE,,"OpenAlex `publication_year`, for comparison only; can differ from `pub_year`"
+articles,work_type,string,FALSE,,"OpenAlex work type, e.g. `article`, `review`, `editorial`, `letter`; `unknown` if OpenAlex does not have the DOI"
+articles,is_in_crossref,boolean,FALSE,,Always `TRUE`: every work comes from Crossref
 articles,cc_license,string,FALSE,,"Normalised CC licence for the version of record from Crossref (most permissive if several); `NA` = no CC licence. CC BY-NC-SA in the delayed-OA journals 0021-9525, 0022-1007, 0022-1295 and 0270-6474 does not count"
 articles,is_oa_crossref,boolean,FALSE,,"CC licence for the version of record in Crossref, whatever its start date (`delay_in_days` is not used), as in hoaddata 0.3"
-articles,oa_status,string,FALSE,,"OpenAlex OA status: `diamond`, `gold`, `hybrid`, `bronze`, `green` or `closed`"
+articles,oa_status,string,FALSE,,"OpenAlex OA status: `diamond`, `gold`, `hybrid`, `bronze`, `green` or `closed`; `NA` if OpenAlex does not have the DOI"
 articles,has_tdm_link,boolean,FALSE,,Full-text (TDM) link in Crossref
 articles,has_orcid,boolean,FALSE,,At least one author with ORCID in Crossref
 articles,has_affiliation,boolean,FALSE,,At least one author affiliation in Crossref
@@ -56,7 +79,7 @@ article_first_authors,country_code,string,TRUE,,"ISO-2, uppercase"
 article_first_authors,country_source,string,FALSE,,`institution` (country of a matched OpenAlex institution) or `affiliation` (country OpenAlex derived from the affiliation string only)
 article_agreements,doi,string,TRUE,articles.doi,→ `articles`
 article_agreements,pub_year,integer,FALSE,,"Publication year of the work, as `articles.pub_year`; the files are split by it"
-article_agreements,agreement_id,string,TRUE,agreements.agreement_id,→ `agreements`. The journal is covered by the agreement and the work's OpenAlex publication date lies within the agreement period (Crossref `issued` is not used)
+article_agreements,agreement_id,string,TRUE,agreements.agreement_id,"→ `agreements`. The journal is covered by the agreement and the work's publication date (`articles.pub_date`, Crossref `issued`) lies within the agreement period"
 article_agreements,author_role,string,TRUE,,`corresponding` or `first`: the author whose institution matched. A first author who is also corresponding author gives one row per role
 article_agreements,ror_author,string,TRUE,,"ROR ID of the author's institution (OpenAlex), full URL"
 article_agreements,ror_agreement,string,TRUE,agreement_institutions.ror,ROR ID of the participating institution it matched
@@ -66,7 +89,7 @@ journal_year,pub_year,integer,TRUE,,Publication year
 journal_year,oa_model,string,FALSE,,"OA model of the journal in that year: `hybrid` up to and including the OpenAlex `oa_flip_year` (a transition year), else as in `journals.oa_model`. Derived from `issn_l` and `pub_year`, not a key"
 journal_year,work_type,string,TRUE,,"OpenAlex work type, as in `articles`. Sum over all types for all works; filter to `article` and `review` for research articles"
 journal_year,articles,integer,FALSE,,All works of this type
-journal_year,articles_in_crossref,integer,FALSE,,With a Crossref record; denominator for the Crossref-based columns
+journal_year,articles_in_crossref,integer,FALSE,,"With a Crossref record; equals `articles`, as works without one are left out"
 journal_year,articles_oa,integer,FALSE,,"OA: all works in a fully OA journal-year (`oa_model` `full_oa`); in a hybrid journal-year, works with a CC licence in Crossref (`is_oa_crossref`)"
 journal_year,articles_oa_openalex,integer,FALSE,,"OA at the publisher according to OpenAlex (`oa_status` `diamond`, `gold` or `hybrid`)"
 journal_year,articles_with_cc_license,integer,FALSE,,"With a CC licence for the version of record in Crossref (`is_oa_crossref`). In fully OA journals a metadata indicator, not OA evidence"
@@ -78,13 +101,15 @@ journal_year,articles_with_funder,integer,FALSE,,With funding metadata
 journal_year,articles_with_funder_id,integer,FALSE,,With at least one Funder Registry DOI
 journal_year,articles_with_abstract,integer,FALSE,,With open abstract
 journal_year,articles_with_references,integer,FALSE,,With open reference list
+journal_year,articles_eligible,integer,FALSE,,"Eligible under an agreement (estimated): a first-author institution takes part in an agreement with this journal at the time of publication. Each work counts once, open access or not."
+journal_year,articles_oa_eligible,integer,FALSE,,"Of `articles_eligible`, those that are OA as in `articles_oa`"
 journal_year_country,issn_l,string,TRUE,journals.issn_l,→ `journals`
 journal_year_country,pub_year,integer,TRUE,,Publication year
 journal_year_country,oa_model,string,FALSE,,"OA model of the journal in that year: `hybrid` up to and including the OpenAlex `oa_flip_year` (a transition year), else as in `journals.oa_model`. Derived from `issn_l` and `pub_year`, not a key"
 journal_year_country,work_type,string,TRUE,,"OpenAlex work type, as in `articles`. Sum over all types for all works; filter to `article` and `review` for research articles"
 journal_year_country,country_code,string,TRUE,,"First author's country. Full counting: a work with first-author affiliations in two countries counts in both, so summing over countries overstates totals; take journal totals from `journal_year`"
 journal_year_country,articles,integer,FALSE,,All works of this type
-journal_year_country,articles_in_crossref,integer,FALSE,,With a Crossref record; denominator for the Crossref-based columns
+journal_year_country,articles_in_crossref,integer,FALSE,,"With a Crossref record; equals `articles`, as works without one are left out"
 journal_year_country,articles_oa,integer,FALSE,,"OA: all works in a fully OA journal-year (`oa_model` `full_oa`); in a hybrid journal-year, works with a CC licence in Crossref (`is_oa_crossref`)"
 journal_year_country,articles_oa_openalex,integer,FALSE,,"OA at the publisher according to OpenAlex (`oa_status` `diamond`, `gold` or `hybrid`)"
 journal_year_country,articles_with_cc_license,integer,FALSE,,"With a CC licence for the version of record in Crossref (`is_oa_crossref`). In fully OA journals a metadata indicator, not OA evidence"
@@ -96,6 +121,8 @@ journal_year_country,articles_with_funder,integer,FALSE,,With funding metadata
 journal_year_country,articles_with_funder_id,integer,FALSE,,With at least one Funder Registry DOI
 journal_year_country,articles_with_abstract,integer,FALSE,,With open abstract
 journal_year_country,articles_with_references,integer,FALSE,,With open reference list
+journal_year_country,articles_eligible,integer,FALSE,,"Eligible under an agreement (estimated): a first-author institution in this country takes part in an agreement with this journal at the time of publication. Each work counts once, open access or not. The country is that of the institution, not of the consortium"
+journal_year_country,articles_oa_eligible,integer,FALSE,,"Of `articles_eligible`, those that are OA as in `articles_oa`"
 journal_year_country_license,issn_l,string,TRUE,journals.issn_l,→ `journals`
 journal_year_country_license,pub_year,integer,TRUE,,Publication year
 journal_year_country_license,oa_model,string,FALSE,,"OA model of the journal in that year: `hybrid` up to and including the OpenAlex `oa_flip_year` (a transition year), else as in `journals.oa_model`. Derived from `issn_l` and `pub_year`, not a key"
@@ -138,6 +165,25 @@ agreement_articles,work_type,string,FALSE,,"OpenAlex work type, as in `articles`
 agreement_articles,is_oa,boolean,FALSE,,"OA: every work in a fully OA journal-year; in a hybrid journal-year, a work with a CC licence in Crossref (as `articles_oa` in the aggregates)"
 agreement_articles,cc_license,string,FALSE,,"CC licence in Crossref, as in `articles`"
 agreement_articles,oa_status,string,FALSE,,"OpenAlex OA status, as in `articles`"
+article_overview,doi,string,TRUE,articles.doi,→ `articles`
+article_overview,pub_year,integer,FALSE,,"Publication year, as `articles.pub_year`; the files are split by it"
+article_overview,issn_l,string,FALSE,journals.issn_l,→ `journals`
+article_overview,title,string,FALSE,,"Journal title, as in `journals`"
+article_overview,publisher,string,FALSE,,"Publisher of the journal, as in `journals`"
+article_overview,oa_model,string,FALSE,,"OA model of the journal in that year, as in `agreement_articles`"
+article_overview,work_type,string,FALSE,,"OpenAlex work type, as in `articles`"
+article_overview,is_oa,boolean,FALSE,,"OA: every work in a fully OA journal-year; in a hybrid journal-year, a work with a CC licence in Crossref (as `articles_oa` in the aggregates)"
+article_overview,cc_license,string,FALSE,,"CC licence in Crossref, as in `articles`"
+article_overview,oa_status,string,FALSE,,"OpenAlex OA status, as in `articles`"
+article_overview,has_orcid,boolean,FALSE,,At least one author with ORCID in Crossref
+article_overview,has_affiliation,boolean,FALSE,,At least one author affiliation in Crossref
+article_overview,has_funder,boolean,FALSE,,Funding metadata in Crossref
+article_overview,has_abstract,boolean,FALSE,,Open abstract in Crossref
+article_overview,country_codes,string list,FALSE,,"Countries of the first author, ISO-2, as in `article_first_authors`"
+article_overview,rors,string list,FALSE,,"Institutions of the first author as ROR IDs, full URL, as in `article_first_authors`"
+article_overview,agreement_ids,string list,FALSE,,"Agreements under which the work is eligible by first author, as in `agreement_articles`; empty if none"
+article_overview,eligible_country_codes,string list,FALSE,,"Countries of the first-author institutions that make the work eligible, as counted in `journal_year_country`. The institution decides, not the consortium"
+article_overview,eligible_through,string list,FALSE,,"Agreement ID and ROR ID of the institution the work is attributed to, separated by a space, as in `agreement_articles`"
 agreement_institution_year,agreement_id,string,TRUE,agreements.agreement_id,→ `agreements`
 agreement_institution_year,ror,string,TRUE,,"Participating institution, full URL (→ `agreement_institutions` for its name), or the umbrella organisation for works eligible only through it, as in `agreement_articles`"
 agreement_institution_year,pub_year,integer,TRUE,,Publication year

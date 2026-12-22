@@ -15,7 +15,8 @@ WITH first_authors AS (
     ON w.id = a.openalex_id
   CROSS JOIN UNNEST(w.authorships) AS au
   WHERE
-    w.publication_year BETWEEN {{year_min}} AND {{year_max}}
+    -- as in articles.sql: the OpenAlex year can differ from `pub_year`
+    w.publication_year BETWEEN {{year_min}} - 2 AND {{year_max}} + 1
     AND au.author_position = 'first'
 ),
 

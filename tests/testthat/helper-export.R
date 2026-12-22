@@ -6,7 +6,8 @@ local_export <- function(env = parent.frame()) {
     schema <- jn_schema(table)
     proto <- list(
       string = character(), integer = integer(),
-      boolean = logical(), date = as.Date(character())
+      boolean = logical(), date = as.Date(character()),
+      `string list` = vctrs::list_of(.ptype = character())
     )
     tibble::as_tibble(rlang::set_names(proto[schema$type], schema$column))
   }

@@ -57,3 +57,33 @@ test_that("write_jn_parquet() passes options such as the row group size", {
   write_jn_parquet(x, "journal_issns", file, chunk_size = 4)
   expect_equal(arrow::ParquetFileReader$create(file)$num_row_groups, 3)
 })
+
+test_that("list columns survive the way into Parquet", {
+  skip_if_not_installed("arrow")
+  skip_if_not_installed("jsonlite")
+  file <- withr::local_tempfile(fileext = ".parquet")
+  x <- coerce_to_schema(tibble::tibble(doi = "10.1/1", country_codes = list(c("DE", "NZ")), rors = list(character())), "article_overview")
+  write_jn_parquet(x, "article_overview", file)
+  back <- arrow::read_parquet(file)
+  expect_equal(as.character(back$country_codes[[1]]), c("DE", "NZ"))
+  expect_length(back$rors[[1]], 0)
+})
+
+test_that("bq_download() tries again after errors and missing rows", {
+  skip_if_not_installed("bigrquery")
+  results <- list(quote(stop("backendError")), data.frame(x = 1), data.frame(x = 1:2))
+  i <- 0
+  local_mocked_bindings(
+    bq_table_nrow = function(tbl) 2,
+    bq_table_download = function(...) {
+      i <<- i + 1
+      eval(results[[i]])
+    },
+    .package = "bigrquery"
+  )
+  expect_message(expect_message(out <- bq_download("t", wait = 0), "backendError"), "1 of 2 rows")
+  expect_equal(nrow(out), 2)
+
+  i <- 0
+  suppressMessages(expect_error(bq_download("t", tries = 2, wait = 0), "failed 2 times"))
+})

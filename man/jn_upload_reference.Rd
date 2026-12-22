@@ -8,7 +8,7 @@ jn_upload_reference(ref = NULL, config = jn_bq_config())
 }
 \arguments{
 \item{ref}{Named list of reference tables. Defaults to the bundled data.
-With all six tables, foreign keys between them are checked too.}
+With all seven tables, foreign keys between them are checked too.}
 
 \item{config}{See \code{\link[=jn_bq_config]{jn_bq_config()}}.}
 }
@@ -17,6 +17,6 @@ The BigQuery tables, invisibly.
 }
 \description{
 Writes \code{journals}, \code{journal_issns}, \code{agreements}, \code{agreement_journals},
-\code{agreement_institutions} and \code{portfolios} to the jnanalytics dataset, replacing existing tables. Column
-types and descriptions come from \code{\link[=jn_schema]{jn_schema()}}. Load jobs are free.
+\code{agreement_institutions}, \code{kb_institutions} and \code{portfolios} to the
+jnanalytics dataset, replacing existing tables. Column types and descriptions come from \code{\link[=jn_schema]{jn_schema()}}. Load jobs are free.
 }

@@ -3,6 +3,8 @@
 -- `articles_oa`: every work in a fully OA journal-year is OA; in a hybrid
 -- journal-year, a work is OA with a CC licence in Crossref.
 -- `articles_with_cc_license` is the Crossref licence evidence alone.
+-- `articles_eligible`: works whose first author's institution takes part in an
+-- agreement with this journal, each work once however many agreements match.
 WITH works AS (
   SELECT
     a.*,
@@ -14,6 +16,12 @@ WITH works AS (
   FROM `{{dataset}}.articles` AS a
   LEFT JOIN `{{dataset}}.journals` AS j
     ON j.issn_l = a.issn_l
+),
+
+eligible AS (
+  SELECT DISTINCT doi
+  FROM `{{dataset}}.article_agreements`
+  WHERE author_role = 'first' AND match_type IN ('direct', 'child', 'parent')
 )
 
 SELECT
@@ -33,6 +41,10 @@ SELECT
   COUNTIF(has_funder) AS articles_with_funder,
   COUNTIF(has_funder_id) AS articles_with_funder_id,
   COUNTIF(has_abstract) AS articles_with_abstract,
-  COUNTIF(has_references) AS articles_with_references
+  COUNTIF(has_references) AS articles_with_references,
+  COUNTIF(eligible.doi IS NOT NULL) AS articles_eligible,
+  COUNTIF(eligible.doi IS NOT NULL AND (oa_model = 'full_oa' OR is_oa_crossref)) AS articles_oa_eligible
 FROM works
+LEFT JOIN eligible
+  ON eligible.doi = works.doi
 GROUP BY issn_l, pub_year, oa_model, work_type

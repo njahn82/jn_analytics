@@ -121,7 +121,7 @@ dataset_card <- function(path, repo = jn_hf_repo()) {
 
   yaml <- c(
     "---",
-    "license: cc0-1.0",
+    "license:", "- cc0-1.0", "- odbl",
     "pretty_name: \"jnanalytics: journals in transformative agreements\"",
     "language:", "- en",
     "tags:", "- open-access", "- scholarly-publishing", "- bibliometrics",
@@ -268,6 +268,10 @@ dataset_card <- function(path, repo = jn_hf_repo()) {
     "",
     "CC0 1.0. OpenAlex data is CC0; the Crossref metadata used has no reuse",
     "restrictions (abstracts are not included, only whether one exists).",
+    "",
+    "Exception: the table `openapc` comes from [OpenAPC](https://github.com/OpenAPC/openapc-de)",
+    "and is available under the [Open Database License 1.0](https://opendatacommons.org/licenses/odbl/1-0/).",
+    "Name OpenAPC as the source when you use it.",
     ""
   ))
 }

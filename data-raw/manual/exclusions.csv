@@ -1,3 +1,4 @@
 type,value,reason
 agreement_id,eme2025ukb,Wrong journal list in the Journal Checker Tool (hoaddata 0.3)
 agreement_id,sn2025gac,Wrong journal list in the Journal Checker Tool (hoaddata 0.3)
+agreement_id,kar52025bibsam,Mistyped ID in the Journal Checker Tool; the agreement is kar2025bibsam (checked 2026-12-22)

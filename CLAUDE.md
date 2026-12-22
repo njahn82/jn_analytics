@@ -53,11 +53,15 @@ pkgdown::build_site()                # website into docs/
 ## Decisions already made (do not re-open without the user)
 
 - JCT is the only journal and agreement source; OAM was removed.
-- OpenAlex is the spine (works, types, journal, ISSN-L, OA status);
-  Crossref is joined by DOI only (no date filter) for CC licence and metadata
-  indicators. Years come from OpenAlex; `pub_year_crossref` is for comparison.
-- All works with a DOI from 2016 on are kept; filter on `work_type`
-  (research = `article`, `review`). No supplement or paratext filters in SQL.
+- Crossref is the spine, as in hoaddata (decided 2026-12-22). A record counts
+  if one of its ISSNs belongs to a journal (`journal_issns`); that keeps
+  preprints and repository DOIs out. Year, CC licence and metadata indicators
+  come from Crossref. From OpenAlex come only the ISSN matches (ISSN-L),
+  affiliations with author roles, work types and the additional OA status,
+  joined by DOI. `pub_year_openalex` is for comparison.
+- All records issued from 2016 on are kept; filter on `work_type` (research =
+  `article`, `review`; `unknown` = not in OpenAlex). No supplement or
+  paratext filters in SQL.
 - CC licence counts for the version of record whatever `delay_in_days` (the
   delay filter was too strict and lost ~120k fully OA works in 2025 alone);
   only accepted-manuscript licences are excluded, plus hoaddata's
@@ -80,7 +84,16 @@ pkgdown::build_site()                # website into docs/
   matches count, a `parent` only if the agreement lists at least two
   institutions whose only parent it is (else `parent_single`, e.g. European
   XFEL's shareholders, universities with CSIC joint institutes); `parent_single` and `related` are stored but not counted;
-  the period is checked with the OpenAlex publication date only.
+  the period is checked with Crossref `issued` (`articles.pub_date`), as in
+  hoaddata (decided 2026-12-22; the OpenAlex date before).
+- Eligible works by country (`articles_eligible` in `journal_year_country`)
+  count in the country of the matched ROR ID, never in that of the consortium
+  (decided 2026-12-22).
+- German institutions and sectors are coded as in the KB (`kb_institutions`,
+  from the KB's public lookup tables; decided 2026-12-22). Only the list of
+  institutions is used, never the KB's assignment of publications, and the
+  agreement match stays with the ROR IDs of the JCT. `kb_institutions.csv` is
+  fetched by hand with `jn_fetch_kb_institutions()`, not in the pipeline.
 - Participating institutions come from the JCT, corrected where it is wrong
   in `data-raw/manual/institution_corrections.csv` (with source).
 - `portfolios` is one row per page and agreement (`agreement_id` = ESAC ID);

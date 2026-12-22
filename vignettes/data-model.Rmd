@@ -30,7 +30,7 @@ year; the column descriptions are stored in the Parquet metadata.
 tables <- read.csv(system.file("schema", "tables.csv", package = "jnanalytics"))
 reference <- c(
   "journals", "journal_issns", "agreements", "agreement_journals",
-  "agreement_institutions", "portfolios"
+  "agreement_institutions", "kb_institutions", "portfolios"
 )
 tables$where <- ifelse(
   tables$table %in% reference,
@@ -46,13 +46,14 @@ knitr::kable(
 
 ## Counting rules
 
-- **Works.** All works with a DOI whose primary location is a journal in
-  `journals`, published from 2016, of any OpenAlex type. Nothing is excluded
-  in SQL. Filter on `work_type`; research articles are `article` and
-  `review`.
-- **Publication year.** OpenAlex `publication_year`. The Crossref year is
-  kept in `articles.pub_year_crossref` for comparison; Crossref is matched by
-  DOI only, never by date.
+- **Works.** All Crossref records issued from 2016 with an ISSN of a journal in
+  `journals`, as in hoaddata. Preprints and repository copies have no such ISSN
+  and are not included. OpenAlex, joined by DOI, adds the work type, the
+  affiliations and the open access status. Filter on `work_type`; research
+  articles are `article` and `review`, and `unknown` stands for records that
+  OpenAlex does not have.
+- **Publication year.** Year of Crossref `issued`. The OpenAlex year is kept in
+  `articles.pub_year_openalex` for comparison.
 - **Open access.** Every work in a fully OA journal-year is OA. In a hybrid
   journal-year, a work is OA if Crossref has a Creative Commons licence for
   its version of record, whatever its start date, as in hoaddata 0.3 (CC
@@ -72,7 +73,7 @@ knitr::kable(
   work with first-author affiliations in two countries counts in both. Take
   journal totals from `journal_year`, never by summing over countries.
 - **Agreements.** A work is covered by an agreement if its journal is in the
-  agreement, its OpenAlex publication date lies within the agreement period,
+  agreement, its publication date in Crossref lies within the agreement period,
   and its first author's OpenAlex institution is a participating institution,
   one of its children or its parent (`direct`, `child`, `parent`). A parent
   counts only if the agreement lists at least two institutions whose only
@@ -92,6 +93,37 @@ knitr::kable(
   Participating institutions come from the JCT; where it is wrong, a curated
   correction with its source adds or removes institutions
   (`data-raw/manual/institution_corrections.csv`, for example `ieee2025cas`).
+- **Eligible works.** `articles_eligible` in `journal_year` counts every work
+  with at least one such match by first author once. In `journal_year_country`
+  it counts in the country of the matched institution, whichever country the
+  consortium is in.
+- **All in one row.** `article_overview` has one row per work with journal,
+  publisher, access and licence, and lists of countries, institutions and
+  agreements. Unnest a list to count by it, for example in DuckDB with
+  `unnest(country_codes)`. A work then counts once for each entry.
+- **Names of institutions.** `institutions` has one name per ROR ID. Join it to
+  `article_first_authors`, `agreement_articles` or `article_overview` by `ror`.
+  `agreement_institutions` keeps the names of the agreement lists.
+- **Reported articles.** `openapc` lists articles that institutions reported to
+  OpenAPC. Join it to `agreement_articles` by `doi`. An article that is missing
+  there can still have been funded: reporting is voluntary and comes with a delay.
+  OpenAPC goes by the corresponding author, the eligible works here by the first.
+- **German institutions.** `kb_institutions` gives the institution and sector
+  that the Kompetenznetzwerk Bibliometrie (KB) assigns to a ROR ID. Join it to
+  `article_first_authors` by `ror` to count German institutions as in the KB, and
+  count each `doi` once per `kb_group_id`: university hospitals belong to their
+  university, and the institutes of Max Planck and Fraunhofer to their society.
+  `kb_unit` names the hospital or institute below it. Helmholtz centres and
+  Leibniz institutes are independent and stand on their own, see `kb_sectors`. The KB's own assignment of publications is not used, and agreements
+  are matched by ROR ID as before. Sector codes: `uni` universities, `fh`
+  universities of applied sciences, `khmh` colleges of art and music, `mpg` Max
+  Planck, `hgf` Helmholtz, `fhg` Fraunhofer, `wgl` Leibniz, `res-b` and `res-l`
+  departmental research of the federal government and the states, `akad` academies
+  of sciences, `hosp` hospitals other than university hospitals, `com` companies,
+  `pub` public authorities, `ev` associations, `int` international organisations,
+  `foreign` foreign organisations, `virt` research networks, `prax` practices and
+  laboratories, `sfdfg` other research according to the DFG, `aif` industrial
+  research associations, `priv` private addresses, `sonst` other.
 - **Journals of an agreement.** Journal-level statistics per agreement
   (`jn_oa(by = "agreement_id")`) count all works in the journals an
   agreement covers, by default only in the years it ran. A journal in
@@ -116,7 +148,7 @@ comparable:
 | Institutions above it | Every direct parent | Only if the agreement lists at least two institutions whose only parent it is (`parent`); otherwise stored as `parent_single` and not counted |
 | Related institutions | Count | Stored as `related`, not counted |
 | Participant lists | JCT | JCT, with curated corrections (`data-raw/manual/institution_corrections.csv`) |
-| Agreement period checked with | Crossref `issued` | OpenAlex publication date |
+| Agreement period checked with | Crossref `issued` | Same |
 | Journals | Hybrid journals | Hybrid and fully OA journals |
 
 hoaddata 0.3 took every institution OpenAlex lists as associated with a
