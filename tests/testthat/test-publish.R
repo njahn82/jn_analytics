@@ -68,3 +68,22 @@ test_that("list columns survive the way into Parquet", {
   expect_equal(as.character(back$country_codes[[1]]), c("DE", "NZ"))
   expect_length(back$rors[[1]], 0)
 })
+
+test_that("bq_download() tries again after errors and missing rows", {
+  skip_if_not_installed("bigrquery")
+  results <- list(quote(stop("backendError")), data.frame(x = 1), data.frame(x = 1:2))
+  i <- 0
+  local_mocked_bindings(
+    bq_table_nrow = function(tbl) 2,
+    bq_table_download = function(...) {
+      i <<- i + 1
+      eval(results[[i]])
+    },
+    .package = "bigrquery"
+  )
+  expect_message(expect_message(out <- bq_download("t", wait = 0), "backendError"), "1 of 2 rows")
+  expect_equal(nrow(out), 2)
+
+  i <- 0
+  suppressMessages(expect_error(bq_download("t", tries = 2, wait = 0), "failed 2 times"))
+})

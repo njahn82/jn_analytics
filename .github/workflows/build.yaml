@@ -103,10 +103,10 @@ jobs:
       # reruns shortly after a build; a quarterly run usually starts fresh
       - name: Restore pipeline state
         if: ${{ !inputs.check_only }}
-        uses: actions/cache@v4
+        uses: actions/cache/restore@v4
         with:
           path: _targets
-          key: targets-${{ github.run_id }}
+          key: targets-${{ github.run_id }}-${{ github.run_attempt }}
           restore-keys: targets-
 
       - name: Run pipeline
@@ -123,6 +123,15 @@ jobs:
           }
           print(tar_progress_summary())
         shell: Rscript {0}
+
+      # Also after an error, so that the next run does not pay for the finished
+      # BigQuery tables again
+      - name: Save pipeline state
+        if: ${{ !cancelled() && !inputs.check_only }}
+        uses: actions/cache/save@v4
+        with:
+          path: _targets
+          key: targets-${{ github.run_id }}-${{ github.run_attempt }}
 
       - name: Keep the export for checking
         if: ${{ !inputs.check_only && !inputs.publish }}

@@ -212,8 +212,25 @@ partition_years <- function(ids) {
   sort(as.integer(ids))
 }
 
-bq_download <- function(tbl) {
-  bigrquery::bq_table_download(tbl, bigint = "integer", quiet = TRUE)
+# BigQuery now and then fails to deliver a part of a large table, which is gone
+# at the next try. The number of rows shows if a part is missing
+bq_download <- function(tbl, tries = 4, wait = 20) {
+  rows <- as.numeric(bigrquery::bq_table_nrow(tbl))
+  for (i in seq_len(tries)) {
+    x <- tryCatch(
+      bigrquery::bq_table_download(tbl, bigint = "integer", quiet = TRUE),
+      error = identity
+    )
+    if (!inherits(x, "error") && nrow(x) == rows) {
+      return(x)
+    }
+    problem <- if (inherits(x, "error")) conditionMessage(x) else sprintf("%d of %.0f rows", nrow(x), rows)
+    if (i < tries) {
+      cli::cli_inform("Download failed, trying again ({i} of {tries - 1}): {problem}")
+      Sys.sleep(wait * i)
+    }
+  }
+  cli::cli_abort("Download from BigQuery failed {tries} times: {problem}")
 }
 
 # Bring downloaded columns to the schema types and order

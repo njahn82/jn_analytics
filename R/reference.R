@@ -274,11 +274,15 @@ build_agreement_journals <- function(jct_jn, legacy_jct, issn_map, exclusions) {
 
   # The current JCT export is not a superset of the hoaddata 0.3 links: some
   # agreements dropped out, and some journal lists changed. Keeping the legacy
-  # links means a journal, once listed, stays in the agreement.
+  # links means a journal, once listed, stays in the agreement. OpenAlex has
+  # changed some ISSN-Ls since, so they go through the ISSN map as well.
   legacy <- legacy_jct |>
     dplyr::transmute(
       agreement_id = .data$esac_id,
-      issn_l = normalize_issn(.data$issn_l),
+      issn_l = dplyr::coalesce(
+        lookup_issn_l(.data$issn_l, .data$issn_l, issn_map),
+        normalize_issn(.data$issn_l)
+      ),
       last_seen = as.Date(NA)
     )
 

@@ -39,6 +39,28 @@ test_that("build_agreement_journals() keeps legacy links and drops exclusions", 
   expect_equal(aj$unmatched$journal_name, "Unknown")
 })
 
+test_that("build_agreement_journals() maps old ISSN-Ls of legacy links", {
+  # OpenAlex has given the journal another ISSN-L since hoaddata 0.3
+  issn_map <- tibble::tibble(
+    issn = c("1745-8323", "1759-5061"),
+    issn_l = c("1745-8323", "1745-8323")
+  )
+  jct <- tibble::tibble(
+    esac_id = "sn2025x", journal_name = "Nephrology", issn_print = "1759-5061",
+    issn_online = NA_character_, time_last_seen = as.POSIXct("2026-11-09", tz = "UTC")
+  )
+  legacy <- tibble::tibble(
+    esac_id = c("sn2021x", "sn2025x", "sn2021x"),
+    issn_l = c("1759-5061", "1759-5061", "2153-2184")
+  )
+  exclusions <- tibble::tibble(type = character(), value = character())
+
+  aj <- build_agreement_journals(jct, legacy, issn_map, exclusions)
+
+  expect_equal(aj$table$agreement_id, c("sn2021x", "sn2021x", "sn2025x"))
+  expect_equal(aj$table$issn_l, c("1745-8323", "2153-2184", "1745-8323"))
+})
+
 test_that("build_portfolios() lists the agreements of each publisher page", {
   agreements <- tibble::tibble(
     agreement_id = c("tf2021x", "tf2024y", "wiley2019deal"),

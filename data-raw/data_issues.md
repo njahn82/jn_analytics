@@ -28,6 +28,7 @@ The queries run with the `duckdb` command line tool in a folder that contains
 | 12 | Agreements that end in 2024 have no later record | About 20,000 articles in 2025 look as if they were outside any agreement | Registry file, with issue 4 |
 | 13 | `wiley2023julac` (Hong Kong) lists the Japanese participants of another agreement | 5,485 articles in 2025 | Correct list needed, then `data-raw/manual/institution_corrections.csv` |
 | 14 | Eligible articles are counted by country of the consortium | New Zealand 0 instead of about 4,300 articles in 2025 | Corrected in `inst/sql/journal_year_country.sql`, waits for the build, then `site/R/figures.R` |
+| 15 | Journals listed under an old ISSN-L | 581 journals without an OA model, 9 of them with 4,207 articles from 2019 on | Corrected in `R/reference.R`, waits for the build; two curated journals are your decision |
 
 **Snapshots in BigQuery on 22 December 2026:** Crossref 2026/11, OpenAlex still
 2026-10-14 as in the release. A build now brings in the corrections and the newer
@@ -623,6 +624,32 @@ matches approximated):
 | Australia | 58,693 | 35,769 | 60.9% |
 | Germany | 94,511 | 61,931 | 65.5% |
 | Hong Kong (see 13) | 17,119 | 1,626 | 9.5% |
+
+## 15. Journals listed under an old ISSN-L
+
+- [x] Corrected in the code
+- [ ] Checked after the build
+- [ ] Decided for *ESAIM: M2AN* and *ZFW: Advances in Economic Geography*
+
+Found on 22 December 2026, when the first build with articles from Crossref
+stopped: `agreement_institution_year` had 45 rows without an `oa_model`.
+
+The journal lists taken over from hoaddata name journals by ISSN-L. OpenAlex has
+changed some of them since, for example *Nature Reviews Nephrology* from
+`1759-5061` to `1745-8323`. The old numbers stayed in `journals`: 585 entries, 581
+of them without an OA model, 570 there a second time under the new number.
+As long as OpenAlex named the journal of an article, these entries had no
+articles. With Crossref, 9 of them have.
+
+The lists now go through the ISSN map. `journals` has 18,831 entries instead of
+19,401, all with an OA model.
+
+**To decide.** `data-raw/manual/oa_model.csv` marks two journals as fully open
+under a number that is no longer an ISSN-L: `2804-7214` (now `0764-583X`,
+*ESAIM: Mathematical Modelling and Numerical Analysis*) and `2748-1964` (now
+`0044-3751`, *ZFW: Advances in Economic Geography*). Under the current numbers both
+count as hybrid, as in the release of November. If they are fully open, change the numbers in the file, with
+the year they changed.
 
 ## What the pipeline could do for the dashboard
 

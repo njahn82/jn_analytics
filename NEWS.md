@@ -12,6 +12,12 @@ unchanged for code that relies on its tables.
   journals. OpenAlex adds affiliations, work types and the open access status.
   `pub_year_openalex` replaces `pub_year_crossref`, records without an OpenAlex
   work have the `work_type` `unknown`, and `is_in_crossref` is always `TRUE`.
+* Journals from the hoaddata lists go through the ISSN map, as OpenAlex has given
+  585 of them another ISSN-L since. 570 were in `journals` twice, and 581 had no
+  `oa_model`. Every journal has one now.
+* The export tries again if a download from BigQuery fails or is incomplete, and
+  the build workflow keeps its state after an error, so that the next run does
+  not build the finished tables again.
 * `journal_year` and `journal_year_country` count the works eligible under an
   agreement by first author (`articles_eligible`, `articles_oa_eligible`). By
   country, the matched institution decides, not the consortium: articles from
