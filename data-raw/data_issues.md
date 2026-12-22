@@ -5,9 +5,9 @@ release of 2026-11-18 (OpenAlex 2026-10-14, Crossref 2026/09, JCT 2026-11-09)
 and count research articles (`work_type` `article` or `review`), unless stated
 otherwise.
 
-**Status, 22 December 2026.** Issues 1, 2, 4, 7, 14 and the first part of 3 are corrected in
-the code and the reference tables. The published release changes only with the
-next build.
+**Status, 23 December 2026.** The build of 22 December 2026 brings in the corrections for
+1, 2, 4, 7, 11, 14, 15 and the first part of 3. I compared it with the release of
+18 November 2026, see [After the build](#after-the-build-of-22-december-2026).
 
 The queries run with the `duckdb` command line tool in a folder that contains
 `my_data/` with the article tables, for example `jn_analytics_quarto`.
@@ -38,7 +38,7 @@ the publisher's DOI for some records in 1) need a newer OpenAlex snapshot.
 ## 1. Repository DOIs counted as subscription articles
 
 - [x] Corrected in the code
-- [ ] Checked after the build
+- [x] Checked after the build: RWTH Aachen 83.0%, Jülich 86.3%, Bayreuth 87.7%
 
 Some works carry the DOI of a university repository, while OpenAlex gives the
 journal as their source. They are not in Crossref, so they have no licence
@@ -92,7 +92,7 @@ work types and the additional open access status.
 **Done.** `articles.sql` takes the Crossref records that carry an ISSN of a
 journal (`journal_issns`), in the year of `issued`. Repository DOIs and preprints
 have no such ISSN. The query is valid and reads 108 GB instead of 144, because
-the Crossref table is split by year of `issued`. It has not been run yet.
+the Crossref table is split by year of `issued`.
 
 **What changes with the build**
 
@@ -248,15 +248,15 @@ or keep both and say so in the documentation.
 
 ## 6. Short reports and meeting abstracts typed as articles
 
-- [ ] *Reactions Weekly* gone after the new build
+- [ ] *Reactions Weekly* gone: not yet, the build still uses OpenAlex of 14 October
 - [ ] Decided what to do about meeting abstracts
 
 ***Reactions Weekly*** (Springer Nature, `0114-9954`) prints short case reports
 without a named author. With 16,819 records in 2025 it is the largest hybrid
 journal in the data. Without it, the open access share of Springer Nature's
 hybrid journals in 2025 is 23.0% instead of 21.9%. OpenAlex no longer types any
-of its records from 2025 as `article` or `review`, so a new build should solve
-this.
+of its records from 2025 as `article` or `review`. That needs a newer OpenAlex
+snapshot: the build of 22 December 2026 still has the same 16,819 records.
 
 **Meeting abstracts** remain. In *Alzheimer's & Dementia* 84% of the 7,111
 articles from 2025 have no references in Crossref. The record I looked at
@@ -297,7 +297,7 @@ sentence in the documentation would help. OpenAlex also gives the issue (here
 ## 7. Crossref snapshot is older than OpenAlex
 
 - [x] Missing articles no longer count as subscription (see 1)
-- [ ] Newer Crossref snapshot
+- [x] Newer Crossref snapshot (2026/11)
 
 The release combines OpenAlex from October with Crossref from September 2026.
 117,686 of the 2,530,093 articles from 2026 (4.7%) have no Crossref record,
@@ -455,7 +455,7 @@ pipeline should add it, which makes the article files larger.
 - [x] Fixed in the code: new table `institutions`, one name per ROR ID from OpenAlex
 - [x] The dashboard uses it since 22 December 2026, from a copy in its folder `data/`,
       and lists all institutions of first authors
-- [ ] After the build the dashboard reads the table from the release
+- [ ] The dashboard reads the table from the release
 
 The figures below describe the release of 18 November 2026.
 
@@ -628,7 +628,7 @@ matches approximated):
 ## 15. Journals listed under an old ISSN-L
 
 - [x] Corrected in the code
-- [ ] Checked after the build
+- [x] Checked after the build: no table has a missing `oa_model`
 - [ ] Decided for *ESAIM: M2AN* and *ZFW: Advances in Economic Geography*
 
 Found on 22 December 2026, when the first build with articles from Crossref
@@ -702,10 +702,40 @@ looked up as closed (`10.1016/j.apsoil.2024.105455`, `10.1055/s-0044-1784955`).
 Please check again after the new build, before the dashboard shows this figure
 per institution.
 
-## After the next build
+## After the build of 22 December 2026
 
-1. Run the queries above again.
-2. Look at RWTH Aachen, Jülich and Bayreuth first. Their open access share in
-   hybrid journals should be near 84%, 86% and 89%.
-3. Then update the figures in `jn_analytics_quarto`
-   (`Rscript site/R/figures.R`) and render the site.
+Compared with the release of 18 November 2026: Crossref 2026/11 instead of
+2026/09, the same OpenAlex snapshot. Research articles of publishers with a
+hybrid portfolio, as on the dashboard:
+
+| Year | Articles before | Articles now | Change | Open access before | Open access now |
+|---|---:|---:|---:|---:|---:|
+| 2023 | 2,291,496 | 2,295,013 | +0.2% | 33.5% | 33.2% |
+| 2024 | 2,517,115 | 2,509,481 | -0.3% | 36.9% | 36.6% |
+| 2025 | 2,770,821 | 2,739,132 | -1.1% | 39.5% | 39.6% |
+| 2026 so far | 2,288,803 | 2,481,508 | +8.4% | 41.0% | 41.0% |
+
+**Elsevier articles move to the following year.** The year now comes from
+Crossref `issued`. For 17% to 20% of Elsevier's articles in each year from 2022
+to 2025 it is one year later than in the last release. At Springer Nature,
+Taylor and Francis and Wiley it is 2% or less. DEAL Elsevier shows the effect:
+
+| Year | Articles before | Articles now | Open access before | Open access now |
+|---|---:|---:|---:|---:|
+| 2023 | 5,258 | 5,994 | 44.8% | 39.5% |
+| 2024 | 16,542 | 16,541 | 79.9% | 72.7% |
+| 2025 | 18,587 | 18,095 | 82.5% | 82.1% |
+| 2026 so far | 13,796 | 17,200 | 83.8% | 84.8% |
+
+In 2024, 2,835 of the articles were dated 2023 before, and 44.5% of them are open
+access, compared with 78.5% of the others. Probably many were accepted before the
+agreement started in September 2023. So the first full year of an Elsevier
+agreement looks weaker than in the last release.
+
+**Dates without a day.** 240,957 of the 3,036,902 research articles from 2025 are
+dated 1 January, 83,874 of them at Elsevier, 40,710 at the Royal Society of
+Chemistry and 40,288 at IEEE. Such an article misses an agreement that starts
+later in the year. 82 agreements since 2019 start after January.
+
+**Publisher names.** *AIMS Press* is now *American Institute of Mathematical
+Sciences*. It has no page of its own on the dashboard.
