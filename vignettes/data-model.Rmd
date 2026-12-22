@@ -30,7 +30,7 @@ year; the column descriptions are stored in the Parquet metadata.
 tables <- read.csv(system.file("schema", "tables.csv", package = "jnanalytics"))
 reference <- c(
   "journals", "journal_issns", "agreements", "agreement_journals",
-  "agreement_institutions", "portfolios"
+  "agreement_institutions", "kb_institutions", "portfolios"
 )
 tables$where <- ifelse(
   tables$table %in% reference,
@@ -97,6 +97,20 @@ knitr::kable(
   with at least one such match by first author once. In `journal_year_country`
   it counts in the country of the matched institution, whichever country the
   consortium is in.
+- **German institutions.** `kb_institutions` gives the institution and sector
+  that the Kompetenznetzwerk Bibliometrie (KB) assigns to a ROR ID. Join it to
+  `article_first_authors` by `ror` to count German institutions as in the KB, and
+  count each `doi` once per `kb_id`: university hospitals belong to their
+  university. The KB's own assignment of publications is not used, and agreements
+  are matched by ROR ID as before. Sector codes: `uni` universities, `fh`
+  universities of applied sciences, `khmh` colleges of art and music, `mpg` Max
+  Planck, `hgf` Helmholtz, `fhg` Fraunhofer, `wgl` Leibniz, `res-b` and `res-l`
+  departmental research of the federal government and the states, `akad` academies
+  of sciences, `hosp` hospitals other than university hospitals, `com` companies,
+  `pub` public authorities, `ev` associations, `int` international organisations,
+  `foreign` foreign organisations, `virt` research networks, `prax` practices and
+  laboratories, `sfdfg` other research according to the DFG, `aif` industrial
+  research associations, `priv` private addresses, `sonst` other.
 - **Journals of an agreement.** Journal-level statistics per agreement
   (`jn_oa(by = "agreement_id")`) count all works in the journals an
   agreement covers, by default only in the years it ran. A journal in

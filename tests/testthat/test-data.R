@@ -5,6 +5,7 @@ test_that("bundled reference tables match the schema and each other", {
     agreements = agreements,
     agreement_journals = agreement_journals,
     agreement_institutions = agreement_institutions,
+    kb_institutions = kb_institutions,
     portfolios = portfolios
   )
   expect_invisible(validate_reference(ref))

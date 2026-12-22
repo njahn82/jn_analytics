@@ -89,6 +89,11 @@ pkgdown::build_site()                # website into docs/
 - Eligible works by country (`articles_eligible` in `journal_year_country`)
   count in the country of the matched ROR ID, never in that of the consortium
   (decided 2026-12-22).
+- German institutions and sectors are coded as in the KB (`kb_institutions`,
+  from the KB's public lookup tables; decided 2026-12-22). Only the list of
+  institutions is used, never the KB's assignment of publications, and the
+  agreement match stays with the ROR IDs of the JCT. `kb_institutions.csv` is
+  fetched by hand with `jn_fetch_kb_institutions()`, not in the pipeline.
 - Participating institutions come from the JCT, corrected where it is wrong
   in `data-raw/manual/institution_corrections.csv` (with source).
 - `portfolios` is one row per page and agreement (`agreement_id` = ESAC ID);

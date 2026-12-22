@@ -51,6 +51,7 @@ reference:
       - agreements
       - agreement_journals
       - agreement_institutions
+      - kb_institutions
       - portfolios
 
   - title: Analysis

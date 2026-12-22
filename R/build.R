@@ -1,11 +1,11 @@
 #' Upload the reference tables to BigQuery
 #'
 #' Writes `journals`, `journal_issns`, `agreements`, `agreement_journals`,
-#' `agreement_institutions` and `portfolios` to the jnanalytics dataset, replacing existing tables. Column
-#' types and descriptions come from [jn_schema()]. Load jobs are free.
+#' `agreement_institutions`, `kb_institutions` and `portfolios` to the
+#' jnanalytics dataset, replacing existing tables. Column types and descriptions come from [jn_schema()]. Load jobs are free.
 #'
 #' @param ref Named list of reference tables. Defaults to the bundled data.
-#'   With all six tables, foreign keys between them are checked too.
+#'   With all seven tables, foreign keys between them are checked too.
 #' @param config See [jn_bq_config()].
 #'
 #' @return The BigQuery tables, invisibly.
@@ -15,13 +15,13 @@ jn_upload_reference <- function(ref = NULL, config = jn_bq_config()) {
   if (is.null(ref)) {
     tables <- c(
       "journals", "journal_issns", "agreements", "agreement_journals",
-      "agreement_institutions", "portfolios"
+      "agreement_institutions", "kb_institutions", "portfolios"
     )
     ref <- rlang::set_names(lapply(tables, \(t) getExportedValue("jnanalytics", t)), tables)
   }
   all_tables <- c(
     "journals", "journal_issns", "agreements", "agreement_journals",
-    "agreement_institutions", "portfolios"
+    "agreement_institutions", "kb_institutions", "portfolios"
   )
   if (all(all_tables %in% names(ref))) {
     validate_reference(ref)

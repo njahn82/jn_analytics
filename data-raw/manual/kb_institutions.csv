@@ -1,0 +1,9 @@
+ror,kb_id,is_university_hospital,reason
+https://ror.org/02jet3w32,101,TRUE,"LMU Klinikum: the KB lists it without its university (checked 2026-12-22)"
+https://ror.org/04jc43x05,102,TRUE,"Klinikum rechts der Isar, TU München: ROR ID not in the KB (checked 2026-12-22)"
+https://ror.org/0030f2a11,151,TRUE,"Universitätsklinikum Erlangen: ROR ID not in the KB (checked 2026-12-22)"
+https://ror.org/02na8dn90,155,TRUE,"Universitätsklinikum Essen: ROR ID not in the KB (checked 2026-12-22)"
+https://ror.org/04za5zm41,157,TRUE,"Universitätsklinikum Carl Gustav Carus Dresden: ROR ID not in the KB (checked 2026-12-22)"
+https://ror.org/03f6n9m15,149,TRUE,"Universitätsklinikum Frankfurt: in the KB without ROR ID (checked 2026-12-22)"
+https://ror.org/04fe46645,138,TRUE,"Universitätsklinikum Halle (Saale): ROR ID not in the KB (checked 2026-12-22)"
+https://ror.org/04zrf7b53,119,FALSE,"Earlier ROR ID of the Technische Universität Kaiserslautern, now RPTU (checked 2026-12-22)"

@@ -16,6 +16,10 @@ unchanged for code that relies on its tables.
   agreement by first author (`articles_eligible`, `articles_oa_eligible`). By
   country, the matched institution decides, not the consortium: articles from
   New Zealand count there, although the Australian consortium CAUL negotiates.
+* New reference table `kb_institutions`: German institutions and their sectors as
+  coded by the Kompetenznetzwerk Bibliometrie (KB), by ROR ID. University
+  hospitals count with their university. `jn_fetch_kb_institutions()` updates
+  the source file.
 * Corrected participants: the Max Planck Society in eight agreements,
   Federation University Australia in eight and Forschungszentrum Jülich in
   `sage2026gac` were listed under ROR IDs without articles. The mistyped

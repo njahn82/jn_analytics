@@ -191,11 +191,12 @@ test_that("jn_save_reference() writes one .rda per reference table", {
   ref <- list(
     journals = journals, journal_issns = journal_issns, agreements = agreements,
     agreement_journals = agreement_journals,
-    agreement_institutions = agreement_institutions, portfolios = portfolios,
+    agreement_institutions = agreement_institutions,
+    kb_institutions = kb_institutions, portfolios = portfolios,
     diagnostics = list()
   )
   files <- jn_save_reference(ref, dir)
-  expect_equal(basename(files), paste0(names(ref)[1:6], ".rda"))
+  expect_equal(basename(files), paste0(names(ref)[1:7], ".rda"))
   env <- new.env()
   load(files[1], envir = env)
   expect_equal(env$journals, journals)

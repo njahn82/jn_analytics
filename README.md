@@ -28,7 +28,7 @@ devtools::install()
 
 | Layer | Tables | How |
 |----|----|----|
-| Package data | Reference tables: `journals`, `journal_issns`, `agreements`, `agreement_journals`, `agreement_institutions`, `portfolios` | `library(jnanalytics)` |
+| Package data | Reference tables: `journals`, `journal_issns`, `agreements`, `agreement_journals`, `agreement_institutions`, `kb_institutions`, `portfolios` | `library(jnanalytics)` |
 | Hugging Face dataset [`najkoja/jn_analytics`](https://huggingface.co/datasets/najkoja/jn_analytics) | All tables as Parquet, article tables split by year, one tagged version per release | `src <- jn_download()` (downloads into `my_data/`, updates on new releases, or freezes with `release =`); or read single files with DuckDB, Python or arrow |
 | BigQuery `subugoe-collaborative.jn_analytics` | All tables | `jn_source("bigquery")` |
 

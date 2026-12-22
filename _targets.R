@@ -16,7 +16,7 @@ if (tar_active()) jn_bq_auth()
 
 reference_tables <- c(
   "journals", "journal_issns", "agreements", "agreement_journals",
-  "agreement_institutions", "portfolios"
+  "agreement_institutions", "kb_institutions", "portfolios"
 )
 
 # A BigQuery table built from inst/sql/<name>.sql. `deps` are the targets it
@@ -91,6 +91,7 @@ list(
     raw_files,
     c(
       "data-raw/jct_jn_all.csv.gz", "data-raw/jct_inst_all.csv", "data-raw/esac_df.csv",
+      "data-raw/kb_institutions.csv",
       list.files("data-raw/legacy", full.names = TRUE),
       list.files("data-raw/manual", full.names = TRUE)
     ),
@@ -154,7 +155,8 @@ list(
     {
       list(
         upload_journals, upload_journal_issns, upload_agreements, upload_agreement_journals,
-        upload_agreement_institutions, upload_portfolios, bq_journal_year,
+        upload_agreement_institutions, upload_kb_institutions, upload_portfolios,
+        bq_journal_year,
         bq_journal_year_country, bq_journal_year_license,
         bq_journal_year_country_license, bq_agreement_journal_year,
         bq_agreement_institution_year

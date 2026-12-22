@@ -25,6 +25,7 @@ Other reference tables:
 \code{\link{agreement_journals}},
 \code{\link{agreements}},
 \code{\link{journals}},
+\code{\link{kb_institutions}},
 \code{\link{portfolios}}
 }
 \concept{reference tables}
