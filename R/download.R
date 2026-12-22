@@ -16,7 +16,8 @@
 #'   `"2026-11-18"` downloads that release and freezes the folder: later
 #'   calls do not update it. `"latest"` lifts the freeze.
 #' @param tables `"default"` for all tables except the large article tables
-#'   (`articles`, `article_first_authors`, `article_agreements`), `"all"`, or
+#'   (`articles`, `article_first_authors`, `article_agreements`,
+#'   `article_overview`), `"all"`, or
 #'   table names. Tables already in the folder are kept and updated too.
 #' @param repo Hugging Face dataset repository.
 #'
@@ -87,7 +88,7 @@ the <- new.env(parent = emptyenv())
 the$checked <- list()
 
 jn_article_download_skip <- function() {
-  c("articles", "article_first_authors", "article_agreements")
+  c("articles", "article_first_authors", "article_agreements", "article_overview")
 }
 
 resolve_download_tables <- function(tables, call) {

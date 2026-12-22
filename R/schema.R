@@ -148,6 +148,8 @@ has_type <- function(x, type) {
     integer = is.integer(x),
     boolean = is.logical(x),
     date = inherits(x, "Date"),
+    # several values per row, e.g. the countries of an article
+    `string list` = is.list(x) && all(vapply(x, is.character, NA)),
     FALSE
   )
 }
@@ -156,6 +158,10 @@ has_type <- function(x, type) {
 cc_licenses <- c("CC BY", "CC BY-SA", "CC BY-NC", "CC BY-NC-SA", "CC BY-ND", "CC BY-NC-ND")
 
 invalid_values <- function(x, column) {
+  if (is.list(x)) {
+    x <- unlist(x)
+    column <- sub("s$", "", sub("^eligible_", "", column))
+  }
   x <- unique(stats::na.omit(x))
   if (!is.character(x)) return(character())
   ok <- switch(column,

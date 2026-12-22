@@ -77,7 +77,8 @@ sql_file <- function(name) {
 bq_tables <- c(
   "articles", "article_first_authors", "journal_year", "journal_year_country",
   "journal_year_license", "journal_year_country_license", "article_agreements",
-  "agreement_journal_year", "agreement_articles", "agreement_institution_year"
+  "agreement_journal_year", "agreement_articles", "agreement_institution_year",
+  "article_overview"
 )
 
 list(
@@ -154,6 +155,10 @@ list(
   bq_step("agreement_journal_year", c("sql_agreement_journal_year", "bq_article_agreements", "bq_articles", "upload_journals")),
   bq_step("agreement_articles", c("sql_agreement_articles", "bq_article_agreements", "bq_articles", "upload_journals")),
   bq_step("agreement_institution_year", c("sql_agreement_institution_year", "bq_agreement_articles")),
+  bq_step("article_overview", c(
+    "sql_article_overview", "bq_articles", "bq_article_first_authors",
+    "bq_article_agreements", "bq_agreement_articles", "upload_journals"
+  )),
 
   # Parquet export into parquet/ (not in git), in the layout of the Hugging
   # Face dataset: one file per table, article tables split by year. One
@@ -177,13 +182,15 @@ list(
   export_step("article_first_authors"),
   export_step("article_agreements"),
   export_step("agreement_articles"),
+  export_step("article_overview"),
 
   # Upload to Hugging Face, tagged with the build date; reruns only when an
   # exported file changed
   tar_target(hf_release, {
     list(
       export_tables, export_articles, export_article_first_authors,
-      export_article_agreements, export_agreement_articles
+      export_article_agreements, export_agreement_articles,
+      export_article_overview
     )
     jn_upload_hf("parquet")
   })

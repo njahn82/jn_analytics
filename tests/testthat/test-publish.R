@@ -57,3 +57,14 @@ test_that("write_jn_parquet() passes options such as the row group size", {
   write_jn_parquet(x, "journal_issns", file, chunk_size = 4)
   expect_equal(arrow::ParquetFileReader$create(file)$num_row_groups, 3)
 })
+
+test_that("list columns survive the way into Parquet", {
+  skip_if_not_installed("arrow")
+  skip_if_not_installed("jsonlite")
+  file <- withr::local_tempfile(fileext = ".parquet")
+  x <- coerce_to_schema(tibble::tibble(doi = "10.1/1", country_codes = list(c("DE", "NZ")), rors = list(character())), "article_overview")
+  write_jn_parquet(x, "article_overview", file)
+  back <- arrow::read_parquet(file)
+  expect_equal(as.character(back$country_codes[[1]]), c("DE", "NZ"))
+  expect_length(back$rors[[1]], 0)
+})

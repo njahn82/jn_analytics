@@ -65,7 +65,7 @@ test_that("aggregate templates return the schema columns, in order", {
     lines <- trimws(strsplit(select, ",\n")[[1]])
     ifelse(grepl(" AS ", lines), sub(".* AS ([a-z_]+)$", "\\1", lines), sub("^[a-z_]+\\.", "", lines))
   }
-  for (name in c("journal_year", "journal_year_country", "journal_year_license", "journal_year_country_license", "agreement_journal_year", "agreement_articles", "agreement_institution_year")) {
+  for (name in c("journal_year", "journal_year_country", "journal_year_license", "journal_year_country_license", "agreement_journal_year", "agreement_articles", "agreement_institution_year", "article_overview")) {
     expect_equal(final_columns(jn_sql(name)), jn_schema(name)$column, label = name)
   }
 })
@@ -132,6 +132,17 @@ test_that("agreement_articles attributes works to their closest matches", {
   expect_match(sql, "WHERE has_close_match AND match_type IN ('direct', 'child')", fixed = TRUE)
   expect_match(sql, "ror_author AS ror,\n    'parent' AS match_type", fixed = TRUE)
   expect_match(sql, "WHERE NOT has_close_match", fixed = TRUE)
+})
+
+test_that("article_overview keeps lists sorted, complete and in the schema", {
+  sql <- jn_sql("article_overview")
+  lists <- jn_schema("article_overview")$column[jn_schema("article_overview")$type == "string list"]
+  for (col in lists) expect_match(sql, paste0("IFNULL\\([a-z]\\.", col, ", \\[\\]\\) AS ", col), label = col)
+  expect_match(sql, "LOWER(fa.ror) = aa.ror_author", fixed = TRUE)
+  skip_if_not_installed("bigrquery")
+  fields <- jn_bq_fields("article_overview")
+  modes <- vapply(fields, `[[`, "", "mode")
+  expect_equal(vapply(fields, `[[`, "", "name")[modes == "REPEATED"], lists)
 })
 
 test_that("eligible works count in the country of the matched institution", {

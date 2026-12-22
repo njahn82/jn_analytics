@@ -264,6 +264,12 @@ lists 6,435 articles for this journal and year. *European Heart Journal*,
 *Annals of Oncology* and *CHEST Journal* look similar. How many there are in
 total is not known: a missing reference list is only a hint.
 
+In 2026 the *American Journal of Respiratory and Critical Care Medicine* (Oxford
+University Press, DOIs `10.1093/ajrccm/…`) has 7,687 articles instead of 474 in
+2025, and 95% of them have no references. Its open access share falls from 58% to
+1%. Probably these are the abstracts of the annual conference. I have not looked
+at single records.
+
 ```sql
 -- issue 6: large journals where most articles have no references
 SELECT j.title, a.issn_l, j.publisher, count(*) AS articles,
@@ -589,7 +595,10 @@ come from the registry or from JULAC.
 ## 14. Eligible articles by country of the consortium
 
 - [x] Corrected in the code
-- [ ] `site/R/figures.R` reads the new columns after the build
+- [x] The dashboard counts by the same rule since 22 December 2026, from
+      `article_agreements` and `article_first_authors` (`site/R/data.R`)
+- [ ] `site/R/figures.R` reads the new columns after the build, and
+      `site/R/viewer.R` the new table `article_overview`
 
 The match itself runs through the ROR IDs of the JCT lists and is right. Only the
 dashboard summed the matches by the country of the consortium, because the

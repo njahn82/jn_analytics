@@ -21,6 +21,10 @@ unchanged for code that relies on its tables.
   hospitals count with their university, Max Planck and Fraunhofer institutes
   with their society; `kb_unit` keeps the hospital or institute. `jn_fetch_kb_institutions()` updates
   the source file.
+* New table `article_overview`: one row per work with its journal, publisher,
+  access and licence, and as lists the countries and institutions of the first
+  author and the agreements that cover it. It serves the data viewer of the
+  dashboard, where every number leads to its articles.
 * New table `openapc`: the articles that institutions reported to OpenAPC, with an
   article processing charge or under an agreement, by DOI. Compare it with
   `agreement_articles` to see how many eligible articles are on record there.

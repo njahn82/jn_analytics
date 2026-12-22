@@ -15,7 +15,8 @@ test_that("the targets pipeline is valid and builds tables in order", {
     upstream("hf_release"),
     c(
       "export_tables", "export_articles", "export_article_first_authors",
-      "export_article_agreements", "export_agreement_articles"
+      "export_article_agreements", "export_agreement_articles",
+      "export_article_overview"
     )
   )
   expect_equal(upstream("export_articles"), "bq_articles")

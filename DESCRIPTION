@@ -31,14 +31,15 @@ Imports:
     tibble
 Suggests:
     arrow,
+    bigrquery,
     DBI,
     dbplyr,
-    bigrquery,
     jsonlite,
     knitr,
     rmarkdown,
     targets,
     testthat (>= 3.0.0),
+    vctrs,
     withr
 Config/testthat/edition: 3
 VignetteBuilder: knitr

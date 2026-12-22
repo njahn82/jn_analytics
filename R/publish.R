@@ -220,7 +220,8 @@ coerce_to_schema <- function(x, table) {
   schema <- jn_schema(table)
   cast <- list(
     string = as.character, integer = as.integer,
-    boolean = as.logical, date = as.Date
+    boolean = as.logical, date = as.Date,
+    `string list` = \(x) lapply(x, as.character)
   )
   for (i in seq_len(nrow(schema))) {
     col <- schema$column[i]

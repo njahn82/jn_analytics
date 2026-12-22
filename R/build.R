@@ -101,7 +101,7 @@ jn_build_table <- function(name, config = jn_bq_config(), year_min = 2016L,
 }
 
 jn_article_tables <- function() {
-  c("articles", "article_first_authors", "article_agreements", "agreement_articles")
+  c("articles", "article_first_authors", "article_agreements", "agreement_articles", "article_overview")
 }
 
 # Article tables are partitioned by publication year: a query or export for
@@ -119,9 +119,13 @@ bq_partition_clause <- function(name) {
 }
 
 # Columns a table is clustered by in BigQuery and sorted by in its Parquet
-# files, so that a query for one agreement reads few row groups
+# files, so that a query for one agreement or publisher reads few row groups
 export_order <- function(name) {
-  if (name == "agreement_articles") c("agreement_id", "ror") else character()
+  switch(name,
+    agreement_articles = c("agreement_id", "ror"),
+    article_overview = c("publisher", "issn_l"),
+    character()
+  )
 }
 
 # Does a table's partitioning (from its BigQuery metadata) differ from the
@@ -149,11 +153,15 @@ bq_create_table_sql <- function(tbl, sql, partition = "") {
 jn_bq_fields <- function(table) {
   rlang::check_installed("bigrquery")
   schema <- jn_schema(table)
-  types <- c(string = "STRING", integer = "INTEGER", boolean = "BOOLEAN", date = "DATE")
+  types <- c(
+    string = "STRING", integer = "INTEGER", boolean = "BOOLEAN", date = "DATE",
+    `string list` = "STRING"
+  )
   bigrquery::as_bq_fields(lapply(seq_len(nrow(schema)), function(i) {
     bigrquery::bq_field(
       schema$column[i],
       types[[schema$type[i]]],
+      mode = if (endsWith(schema$type[i], " list")) "REPEATED" else "NULLABLE",
       description = schema$description[i]
     )
   }))
@@ -181,8 +189,8 @@ set_bq_descriptions <- function(tbl, name) {
 #' aggregates in dependency order: `articles`, `article_first_authors`,
 #' `journal_year`, `journal_year_country`, `journal_year_license`,
 #' `journal_year_country_license`, `article_agreements`,
-#' `agreement_journal_year`, `agreement_articles` and
-#' `agreement_institution_year`.
+#' `agreement_journal_year`, `agreement_articles`,
+#' `agreement_institution_year` and `article_overview`.
 #'
 #' @inheritParams jn_build_table
 #' @param tables Tables to build, in this order. Defaults to all.
@@ -215,6 +223,6 @@ jn_build_order <- function() {
     "articles", "article_first_authors", "article_agreements",
     "journal_year", "journal_year_country", "journal_year_license",
     "journal_year_country_license", "agreement_journal_year",
-    "agreement_articles", "agreement_institution_year"
+    "agreement_articles", "agreement_institution_year", "article_overview"
   )
 }
