@@ -7,8 +7,8 @@
 <title>Open Data About the Journal Market in Transformative Agreements • jnanalytics</title>
 <script src="deps/jquery-3.6.0/jquery-3.6.0.min.js"></script><meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
 <link href="deps/bootstrap-5.3.8/bootstrap.min.css" rel="stylesheet">
-<script src="deps/bootstrap-5.3.8/bootstrap.bundle.min.js"></script><link href="deps/Roboto-0.4.10/font.css" rel="stylesheet">
-<link href="deps/Roboto_Mono-0.4.10/font.css" rel="stylesheet">
+<script src="deps/bootstrap-5.3.8/bootstrap.bundle.min.js"></script><link href="deps/Roboto-0.5.0/font.css" rel="stylesheet">
+<link href="deps/Roboto_Mono-0.5.0/font.css" rel="stylesheet">
 <link href="deps/font-awesome-6.5.2/css/all.min.css" rel="stylesheet">
 <link href="deps/font-awesome-6.5.2/css/v4-shims.min.css" rel="stylesheet">
 <script src="deps/headroom-0.11.0/headroom.min.js"></script><script src="deps/headroom-0.11.0/jQuery.headroom.min.js"></script><script src="deps/bootstrap-toc-1.0.1/bootstrap-toc.min.js"></script><script src="deps/clipboard.js-2.0.11/clipboard.min.js"></script><script src="deps/search-1.0.0/autocomplete.jquery.min.js"></script><script src="deps/search-1.0.0/fuse.min.js"></script><script src="deps/search-1.0.0/mark.min.js"></script><!-- pkgdown --><script src="pkgdown.js"></script><meta property="og:title" content="Open Data About the Journal Market in Transformative Agreements">
@@ -58,7 +58,7 @@
 <div class="page-header"><h1 id="jnanalytics">jnanalytics<a class="anchor" aria-label="anchor" href="#jnanalytics"></a>
 </h1></div>
 <p>Open data about the journal market in transformative agreements: which journals are covered, whether they are hybrid or fully open access, how much they publish, how much of it is openly licensed, how complete the metadata is, and how many articles fall under an agreement.</p>
-<p>jnanalytics succeeds <a href="https://github.com/subugoe/hoaddata" class="external-link">hoaddata</a>. It builds one tidy data model in Google BigQuery from two open sources only, <a href="https://www.crossref.org/" class="external-link">Crossref</a> and <a href="https://openalex.org/" class="external-link">OpenAlex</a>, using the journal and institution lists of the cOAlition S <a href="https://journalcheckertool.org/" class="external-link">Journal Checker Tool</a> and the <a href="https://esac-initiative.org/about/transformative-agreements/agreement-registry/" class="external-link">ESAC registry</a>. All tables are published as Parquet files on <a href="https://huggingface.co/datasets/najkoja/jn_analytics" class="external-link">Hugging Face</a>, one tagged version per release. The dashboard, a browser-based data explorer and BigQuery users all read the same tables.</p>
+<p>jnanalytics succeeds <a href="https://github.com/subugoe/hoaddata" class="external-link">hoaddata</a>. It builds one tidy data model in Google BigQuery from two open sources only, <a href="https://www.crossref.org/" class="external-link">Crossref</a> and <a href="https://openalex.org/" class="external-link">OpenAlex</a>, using the journal and institution lists of the cOAlition S <a href="https://journalcheckertool.org/" class="external-link">Journal Checker Tool</a> and the <a href="https://oaforward.org/portfolio/registry-of-open-publishing-agreements/" class="external-link">OA Forward Registry</a>, formerly the ESAC registry. All tables are published as Parquet files on <a href="https://huggingface.co/datasets/najkoja/jn_analytics" class="external-link">Hugging Face</a>, one tagged version per release. The dashboard, a browser-based data explorer and BigQuery users all read the same tables.</p>
 <div class="section level2">
 <h2 id="installation">Installation<a class="anchor" aria-label="anchor" href="#installation"></a>
 </h2>
@@ -83,7 +83,7 @@
 <tbody>
 <tr>
 <td>Package data</td>
-<td>Reference tables: <code>journals</code>, <code>journal_issns</code>, <code>agreements</code>, <code>agreement_journals</code>, <code>agreement_institutions</code>, <code>portfolios</code>
+<td>Reference tables: <code>journals</code>, <code>journal_issns</code>, <code>agreements</code>, <code>agreement_journals</code>, <code>agreement_institutions</code>, <code>kb_institutions</code>, <code>portfolios</code>
 </td>
 <td><code><a href="https://github.com/njahn82/jn_analytics" class="external-link">library(jnanalytics)</a></code></td>
 </tr>

@@ -19,10 +19,13 @@
 <url><loc>https://njahn82.github.io/jn_analytics/reference/jn_build.html</loc></url>
 <url><loc>https://njahn82.github.io/jn_analytics/reference/jn_build_table.html</loc></url>
 <url><loc>https://njahn82.github.io/jn_analytics/reference/jn_download.html</loc></url>
+<url><loc>https://njahn82.github.io/jn_analytics/reference/jn_fetch_kb_institutions.html</loc></url>
 <url><loc>https://njahn82.github.io/jn_analytics/reference/jn_fetch_openalex_sources.html</loc></url>
+<url><loc>https://njahn82.github.io/jn_analytics/reference/jn_fetch_openapc.html</loc></url>
 <url><loc>https://njahn82.github.io/jn_analytics/reference/jn_oa.html</loc></url>
 <url><loc>https://njahn82.github.io/jn_analytics/reference/jn_publish.html</loc></url>
 <url><loc>https://njahn82.github.io/jn_analytics/reference/jn_publish_tables.html</loc></url>
+<url><loc>https://njahn82.github.io/jn_analytics/reference/jn_read_openapc.html</loc></url>
 <url><loc>https://njahn82.github.io/jn_analytics/reference/jn_release.html</loc></url>
 <url><loc>https://njahn82.github.io/jn_analytics/reference/jn_save_reference.html</loc></url>
 <url><loc>https://njahn82.github.io/jn_analytics/reference/jn_schema.html</loc></url>
@@ -37,6 +40,7 @@
 <url><loc>https://njahn82.github.io/jn_analytics/reference/jnanalytics-package.html</loc></url>
 <url><loc>https://njahn82.github.io/jn_analytics/reference/journal_issns.html</loc></url>
 <url><loc>https://njahn82.github.io/jn_analytics/reference/journals.html</loc></url>
+<url><loc>https://njahn82.github.io/jn_analytics/reference/kb_institutions.html</loc></url>
 <url><loc>https://njahn82.github.io/jn_analytics/reference/normalize_issn.html</loc></url>
 <url><loc>https://njahn82.github.io/jn_analytics/reference/normalize_publisher.html</loc></url>
 <url><loc>https://njahn82.github.io/jn_analytics/reference/normalize_ror.html</loc></url>

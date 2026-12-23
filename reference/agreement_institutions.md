@@ -40,4 +40,5 @@ Other reference tables:
 [`agreements`](https://njahn82.github.io/jn_analytics/reference/agreements.md),
 [`journal_issns`](https://njahn82.github.io/jn_analytics/reference/journal_issns.md),
 [`journals`](https://njahn82.github.io/jn_analytics/reference/journals.md),
+[`kb_institutions`](https://njahn82.github.io/jn_analytics/reference/kb_institutions.md),
 [`portfolios`](https://njahn82.github.io/jn_analytics/reference/portfolios.md)

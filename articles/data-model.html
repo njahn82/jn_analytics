@@ -7,8 +7,8 @@
 <title>Data model • jnanalytics</title>
 <script src="../deps/jquery-3.6.0/jquery-3.6.0.min.js"></script><meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
 <link href="../deps/bootstrap-5.3.8/bootstrap.min.css" rel="stylesheet">
-<script src="../deps/bootstrap-5.3.8/bootstrap.bundle.min.js"></script><link href="../deps/Roboto-0.4.10/font.css" rel="stylesheet">
-<link href="../deps/Roboto_Mono-0.4.10/font.css" rel="stylesheet">
+<script src="../deps/bootstrap-5.3.8/bootstrap.bundle.min.js"></script><link href="../deps/Roboto-0.5.0/font.css" rel="stylesheet">
+<link href="../deps/Roboto_Mono-0.5.0/font.css" rel="stylesheet">
 <link href="../deps/font-awesome-6.5.2/css/all.min.css" rel="stylesheet">
 <link href="../deps/font-awesome-6.5.2/css/v4-shims.min.css" rel="stylesheet">
 <script src="../deps/headroom-0.11.0/headroom.min.js"></script><script src="../deps/headroom-0.11.0/jQuery.headroom.min.js"></script><script src="../deps/bootstrap-toc-1.0.1/bootstrap-toc.min.js"></script><script src="../deps/clipboard.js-2.0.11/clipboard.min.js"></script><script src="../deps/search-1.0.0/autocomplete.jquery.min.js"></script><script src="../deps/search-1.0.0/fuse.min.js"></script><script src="../deps/search-1.0.0/mark.min.js"></script><!-- pkgdown --><script src="../pkgdown.js"></script><meta property="og:title" content="Data model">
@@ -85,9 +85,9 @@ metadata.</p>
 </h2>
 <table class="table">
 <colgroup>
-<col width="18%">
-<col width="63%">
-<col width="18%">
+<col width="16%">
+<col width="65%">
+<col width="17%">
 </colgroup>
 <thead><tr class="header">
 <th align="left">Table</th>
@@ -122,32 +122,57 @@ institution</td>
 <td align="left">package, Hugging Face, BigQuery</td>
 </tr>
 <tr class="even">
+<td align="left"><a href="#kb-institutions"><code>kb_institutions</code></a></td>
+<td align="left">one row per ROR ID of a German institution, with its
+coding by the Kompetenznetzwerk Bibliometrie</td>
+<td align="left">package, Hugging Face, BigQuery</td>
+</tr>
+<tr class="odd">
+<td align="left"><a href="#institutions"><code>institutions</code></a></td>
+<td align="left">one row per ROR ID of a first-author institution or a
+participant of an agreement</td>
+<td align="left">Hugging Face, BigQuery</td>
+</tr>
+<tr class="even">
 <td align="left"><a href="#portfolios"><code>portfolios</code></a></td>
 <td align="left">one row per dashboard page and agreement (ESAC ID);
 journals via agreement_journals</td>
 <td align="left">package, Hugging Face, BigQuery</td>
 </tr>
 <tr class="odd">
+<td align="left"><a href="#openapc"><code>openapc</code></a></td>
+<td align="left">one row per article an institution has reported to
+OpenAPC</td>
+<td align="left">Hugging Face, BigQuery</td>
+</tr>
+<tr class="even">
 <td align="left"><a href="#articles"><code>articles</code></a></td>
 <td align="left">one row per work with a DOI</td>
 <td align="left">Hugging Face, BigQuery</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td align="left"><a href="#article-first-authors"><code>article_first_authors</code></a></td>
 <td align="left">one row per work, first-author institution and
 country</td>
 <td align="left">Hugging Face, BigQuery</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td align="left"><a href="#article-agreements"><code>article_agreements</code></a></td>
 <td align="left">one row per work, agreement, author role and
 institution match</td>
 <td align="left">Hugging Face, BigQuery</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td align="left"><a href="#agreement-articles"><code>agreement_articles</code></a></td>
 <td align="left">one row per eligible work, agreement, participating
 institution and author role, with journal and OA status</td>
+<td align="left">Hugging Face, BigQuery</td>
+</tr>
+<tr class="even">
+<td align="left"><a href="#article-overview"><code>article_overview</code></a></td>
+<td align="left">one row per work, with journal, access, countries,
+institutions and agreements, to count and list articles without
+joins</td>
 <td align="left">Hugging Face, BigQuery</td>
 </tr>
 <tr class="odd">
@@ -196,16 +221,17 @@ institution, year, OA model, work type and author role</td>
 </h2>
 <ul>
 <li>
-<strong>Works.</strong> All works with a DOI whose primary location
-is a journal in <code>journals</code>, published from 2016, of any
-OpenAlex type. Nothing is excluded in SQL. Filter on
-<code>work_type</code>; research articles are <code>article</code> and
-<code>review</code>.</li>
+<strong>Works.</strong> All Crossref records issued from 2016 with
+an ISSN of a journal in <code>journals</code>, as in hoaddata. Preprints
+and repository copies have no such ISSN and are not included. OpenAlex,
+joined by DOI, adds the work type, the affiliations and the open access
+status. Filter on <code>work_type</code>; research articles are
+<code>article</code> and <code>review</code>, and <code>unknown</code>
+stands for records that OpenAlex does not have.</li>
 <li>
-<strong>Publication year.</strong> OpenAlex
-<code>publication_year</code>. The Crossref year is kept in
-<code>articles.pub_year_crossref</code> for comparison; Crossref is
-matched by DOI only, never by date.</li>
+<strong>Publication year.</strong> Year of Crossref
+<code>issued</code>. The OpenAlex year is kept in
+<code>articles.pub_year_openalex</code> for comparison.</li>
 <li>
 <strong>Open access.</strong> Every work in a fully OA journal-year
 is OA. In a hybrid journal-year, a work is OA if Crossref has a Creative
@@ -234,7 +260,7 @@ countries counts in both. Take journal totals from
 <code>journal_year</code>, never by summing over countries.</li>
 <li>
 <strong>Agreements.</strong> A work is covered by an agreement if
-its journal is in the agreement, its OpenAlex publication date lies
+its journal is in the agreement, its publication date in Crossref lies
 within the agreement period, and its first author’s OpenAlex institution
 is a participating institution, one of its children or its parent
 (<code>direct</code>, <code>child</code>, <code>parent</code>). A parent
@@ -258,6 +284,57 @@ Participating institutions come from the JCT; where it is wrong, a
 curated correction with its source adds or removes institutions
 (<code>data-raw/manual/institution_corrections.csv</code>, for example
 <code>ieee2025cas</code>).</li>
+<li>
+<strong>Eligible works.</strong> <code>articles_eligible</code> in
+<code>journal_year</code> counts every work with at least one such match
+by first author once. In <code>journal_year_country</code> it counts in
+the country of the matched institution, whichever country the consortium
+is in.</li>
+<li>
+<strong>All in one row.</strong> <code>article_overview</code> has
+one row per work with journal, publisher, access and licence, and lists
+of countries, institutions and agreements. Unnest a list to count by it,
+for example in DuckDB with <code>unnest(country_codes)</code>. A work
+then counts once for each entry.</li>
+<li>
+<strong>Names of institutions.</strong> <code>institutions</code>
+has one name per ROR ID. Join it to <code>article_first_authors</code>,
+<code>agreement_articles</code> or <code>article_overview</code> by
+<code>ror</code>. <code>agreement_institutions</code> keeps the names of
+the agreement lists.</li>
+<li>
+<strong>Reported articles.</strong> <code>openapc</code> lists
+articles that institutions reported to OpenAPC. Join it to
+<code>agreement_articles</code> by <code>doi</code>. An article that is
+missing there can still have been funded: reporting is voluntary and
+comes with a delay. OpenAPC goes by the corresponding author, the
+eligible works here by the first.</li>
+<li>
+<strong>German institutions.</strong> <code>kb_institutions</code>
+gives the institution and sector that the Kompetenznetzwerk Bibliometrie
+(KB) assigns to a ROR ID. Join it to <code>article_first_authors</code>
+by <code>ror</code> to count German institutions as in the KB, and count
+each <code>doi</code> once per <code>kb_group_id</code>: university
+hospitals belong to their university, and the institutes of Max Planck
+and Fraunhofer to their society. <code>kb_unit</code> names the hospital
+or institute below it. Helmholtz centres and Leibniz institutes are
+independent and stand on their own, see <code>kb_sectors</code>. The
+KB’s own assignment of publications is not used, and agreements are
+matched by ROR ID as before. Sector codes: <code>uni</code>
+universities, <code>fh</code> universities of applied sciences,
+<code>khmh</code> colleges of art and music, <code>mpg</code> Max
+Planck, <code>hgf</code> Helmholtz, <code>fhg</code> Fraunhofer,
+<code>wgl</code> Leibniz, <code>res-b</code> and <code>res-l</code>
+departmental research of the federal government and the states,
+<code>akad</code> academies of sciences, <code>hosp</code> hospitals
+other than university hospitals, <code>com</code> companies,
+<code>pub</code> public authorities, <code>ev</code> associations,
+<code>int</code> international organisations, <code>foreign</code>
+foreign organisations, <code>virt</code> research networks,
+<code>prax</code> practices and laboratories, <code>sfdfg</code> other
+research according to the DFG, <code>aif</code> industrial research
+associations, <code>priv</code> private addresses, <code>sonst</code>
+other.</li>
 <li>
 <strong>Journals of an agreement.</strong> Journal-level statistics
 per agreement (<code>jn_oa(by = "agreement_id")</code>) count all works
@@ -329,7 +406,7 @@ parent it is (<code>parent</code>); otherwise stored as
 <td>Agreement period checked with</td>
 <td>Crossref <code>issued</code>
 </td>
-<td>OpenAlex publication date</td>
+<td>Same</td>
 </tr>
 <tr class="even">
 <td>Journals</td>
@@ -593,6 +670,131 @@ JCT data (hoaddata 0.3) or added by a curated correction</td>
 </table>
 </div>
 <div class="section level3">
+<h3 id="kb-institutions">kb_institutions<a class="anchor" aria-label="anchor" href="#kb-institutions"></a>
+</h3>
+<p>one row per ROR ID of a German institution, with its coding by the
+Kompetenznetzwerk Bibliometrie. Available in: package, Hugging Face,
+BigQuery.</p>
+<table class="table">
+<colgroup>
+<col width="12%">
+<col width="6%">
+<col width="81%">
+</colgroup>
+<thead><tr class="header">
+<th align="left">Column</th>
+<th align="left">Type</th>
+<th align="left">Description</th>
+</tr></thead>
+<tbody>
+<tr class="odd">
+<td align="left"><code>ror</code></td>
+<td align="left">string, key</td>
+<td align="left">ROR ID, full URL</td>
+</tr>
+<tr class="even">
+<td align="left"><code>kb_id</code></td>
+<td align="left">string</td>
+<td align="left">KB ID of the institution it counts for; for a
+university hospital the ID of the university</td>
+</tr>
+<tr class="odd">
+<td align="left"><code>kb_name</code></td>
+<td align="left">string</td>
+<td align="left">Name of that institution in the KB, one per
+institution</td>
+</tr>
+<tr class="even">
+<td align="left"><code>kb_sectors</code></td>
+<td align="left">string</td>
+<td align="left">KB sector codes, several joined with
+<code>&amp;#124;</code>, e.g. <code>uni</code>, <code>fh</code>,
+<code>mpg</code>, <code>hgf&amp;#124;uni</code>; <code>NA</code> = no
+current sector. The codes are listed in the data model article</td>
+</tr>
+<tr class="odd">
+<td align="left"><code>is_university_hospital</code></td>
+<td align="left">boolean</td>
+<td align="left">University hospital, counted with its university as in
+the KB</td>
+</tr>
+<tr class="even">
+<td align="left"><code>kb_group_id</code></td>
+<td align="left">string</td>
+<td align="left">KB ID of the top level: the Max Planck Society or the
+Fraunhofer-Gesellschaft for their institutes, otherwise
+<code>kb_id</code>
+</td>
+</tr>
+<tr class="odd">
+<td align="left"><code>kb_group</code></td>
+<td align="left">string</td>
+<td align="left">Name of the top level in the KB, e.g. the university
+together with its hospital</td>
+</tr>
+<tr class="even">
+<td align="left"><code>kb_unit</code></td>
+<td align="left">string</td>
+<td align="left">University hospital or institute the ROR ID stands for
+within <code>kb_group</code>; <code>NA</code> = the ROR ID is that of
+the group itself</td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="section level3">
+<h3 id="institutions">institutions<a class="anchor" aria-label="anchor" href="#institutions"></a>
+</h3>
+<p>one row per ROR ID of a first-author institution or a participant of
+an agreement. Available in: Hugging Face, BigQuery.</p>
+<table class="table">
+<colgroup>
+<col width="9%">
+<col width="7%">
+<col width="83%">
+</colgroup>
+<thead><tr class="header">
+<th align="left">Column</th>
+<th align="left">Type</th>
+<th align="left">Description</th>
+</tr></thead>
+<tbody>
+<tr class="odd">
+<td align="left"><code>ror</code></td>
+<td align="left">string, key</td>
+<td align="left">ROR ID, full URL</td>
+</tr>
+<tr class="even">
+<td align="left"><code>name</code></td>
+<td align="left">string</td>
+<td align="left">Name in OpenAlex, mostly the English one. Use it
+instead of <code>agreement_institutions.inst_name</code>, which differs
+between lists</td>
+</tr>
+<tr class="odd">
+<td align="left"><code>other_names</code></td>
+<td align="left">string list</td>
+<td align="left">Acronyms and names in other languages, from OpenAlex;
+empty if none</td>
+</tr>
+<tr class="even">
+<td align="left"><code>country_code</code></td>
+<td align="left">string</td>
+<td align="left">Country of the institution, ISO 3166-1 alpha-2</td>
+</tr>
+<tr class="odd">
+<td align="left"><code>type</code></td>
+<td align="left">string</td>
+<td align="left">Type in OpenAlex, from ROR: <code>education</code>,
+<code>healthcare</code>, <code>facility</code>, <code>company</code>,
+<code>government</code>, <code>nonprofit</code>, <code>archive</code>,
+<code>funder</code> or <code>other</code>
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="section level3">
 <h3 id="portfolios">portfolios<a class="anchor" aria-label="anchor" href="#portfolios"></a>
 </h3>
 <p>one row per dashboard page and agreement (ESAC ID); journals via
@@ -633,6 +835,81 @@ agreements in <code>agreement_journals</code>
 </table>
 </div>
 <div class="section level3">
+<h3 id="openapc">openapc<a class="anchor" aria-label="anchor" href="#openapc"></a>
+</h3>
+<p>one row per article an institution has reported to OpenAPC. Available
+in: Hugging Face, BigQuery.</p>
+<table class="table">
+<colgroup>
+<col width="8%">
+<col width="6%">
+<col width="84%">
+</colgroup>
+<thead><tr class="header">
+<th align="left">Column</th>
+<th align="left">Type</th>
+<th align="left">Description</th>
+</tr></thead>
+<tbody>
+<tr class="odd">
+<td align="left"><code>doi</code></td>
+<td align="left">string, key</td>
+<td align="left">DOI in lower case</td>
+</tr>
+<tr class="even">
+<td align="left"><code>institution</code></td>
+<td align="left">string</td>
+<td align="left">Institution that reported the article, name as in
+OpenAPC</td>
+</tr>
+<tr class="odd">
+<td align="left"><code>ror</code></td>
+<td align="left">string</td>
+<td align="left">ROR ID of that institution in OpenAPC, full URL;
+<code>NA</code> = none given</td>
+</tr>
+<tr class="even">
+<td align="left"><code>country_code</code></td>
+<td align="left">string</td>
+<td align="left">Country of that institution, ISO 3166-1 alpha-2</td>
+</tr>
+<tr class="odd">
+<td align="left"><code>period</code></td>
+<td align="left">integer</td>
+<td align="left">Year the institution reported the article for, mostly
+the year of payment; can differ from <code>pub_year</code>
+</td>
+</tr>
+<tr class="even">
+<td align="left"><code>euro</code></td>
+<td align="left">integer</td>
+<td align="left">Amount paid in euros including VAT, rounded;
+<code>NA</code> = not reported, as for most articles under an
+agreement</td>
+</tr>
+<tr class="odd">
+<td align="left"><code>is_hybrid</code></td>
+<td align="left">boolean</td>
+<td align="left">Published in a hybrid journal, according to
+OpenAPC</td>
+</tr>
+<tr class="even">
+<td align="left"><code>agreement</code></td>
+<td align="left">string</td>
+<td align="left">Agreement as named in OpenAPC, mostly the
+<code>agreement_id</code> of <code>agreements</code>; <code>NA</code> =
+reported with an article processing charge outside an agreement</td>
+</tr>
+<tr class="odd">
+<td align="left"><code>is_opt_out</code></td>
+<td align="left">boolean</td>
+<td align="left">The authors opted out of open access under the
+agreement; <code>NA</code> = outside an agreement, or not given</td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="section level3">
 <h3 id="articles">articles<a class="anchor" aria-label="anchor" href="#articles"></a>
 </h3>
 <p>one row per work with a DOI. Available in: Hugging Face,
@@ -657,42 +934,49 @@ BigQuery.</p>
 <tr class="even">
 <td align="left"><code>openalex_id</code></td>
 <td align="left">string</td>
-<td align="left">OpenAlex work ID</td>
+<td align="left">OpenAlex work ID; <code>NA</code> if OpenAlex does not
+have the DOI</td>
 </tr>
 <tr class="odd">
 <td align="left"><code>issn_l</code></td>
 <td align="left">string</td>
-<td align="left">→ <code>journals</code>
-</td>
+<td align="left">→ <code>journals</code>, found through the ISSNs of the
+Crossref record (<code>journal_issns</code>)</td>
 </tr>
 <tr class="even">
 <td align="left"><code>pub_year</code></td>
 <td align="left">integer</td>
-<td align="left">Publication year (OpenAlex
-<code>publication_year</code>), used for all counts</td>
+<td align="left">Publication year (Crossref <code>issued</code>), used
+for all counts</td>
 </tr>
 <tr class="odd">
-<td align="left"><code>pub_year_crossref</code></td>
-<td align="left">integer</td>
-<td align="left">Year of Crossref <code>issued</code>, for comparison
-only; can differ from <code>pub_year</code>. <code>NA</code> if not in
-Crossref</td>
+<td align="left"><code>pub_date</code></td>
+<td align="left">date</td>
+<td align="left">Publication date (Crossref <code>issued</code>), used
+to check agreement periods. The first day of the month or year if
+Crossref has no exact date</td>
 </tr>
 <tr class="even">
+<td align="left"><code>pub_year_openalex</code></td>
+<td align="left">integer</td>
+<td align="left">OpenAlex <code>publication_year</code>, for comparison
+only; can differ from <code>pub_year</code>
+</td>
+</tr>
+<tr class="odd">
 <td align="left"><code>work_type</code></td>
 <td align="left">string</td>
 <td align="left">OpenAlex work type, e.g. <code>article</code>,
-<code>review</code>, <code>editorial</code>, <code>letter</code>
-</td>
-</tr>
-<tr class="odd">
-<td align="left"><code>is_in_crossref</code></td>
-<td align="left">boolean</td>
-<td align="left">DOI has a Crossref record; if <code>FALSE</code>, all
-Crossref-based columns are <code>FALSE</code> or <code>0</code>
-</td>
+<code>review</code>, <code>editorial</code>, <code>letter</code>;
+<code>unknown</code> if OpenAlex does not have the DOI</td>
 </tr>
 <tr class="even">
+<td align="left"><code>is_in_crossref</code></td>
+<td align="left">boolean</td>
+<td align="left">Always <code>TRUE</code>: every work comes from
+Crossref</td>
+</tr>
+<tr class="odd">
 <td align="left"><code>cc_license</code></td>
 <td align="left">string</td>
 <td align="left">Normalised CC licence for the version of record from
@@ -700,91 +984,91 @@ Crossref (most permissive if several); <code>NA</code> = no CC licence.
 CC BY-NC-SA in the delayed-OA journals 0021-9525, 0022-1007, 0022-1295
 and 0270-6474 does not count</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td align="left"><code>is_oa_crossref</code></td>
 <td align="left">boolean</td>
 <td align="left">CC licence for the version of record in Crossref,
 whatever its start date (<code>delay_in_days</code> is not used), as in
 hoaddata 0.3</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td align="left"><code>oa_status</code></td>
 <td align="left">string</td>
 <td align="left">OpenAlex OA status: <code>diamond</code>,
 <code>gold</code>, <code>hybrid</code>, <code>bronze</code>,
-<code>green</code> or <code>closed</code>
-</td>
+<code>green</code> or <code>closed</code>; <code>NA</code> if OpenAlex
+does not have the DOI</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td align="left"><code>has_tdm_link</code></td>
 <td align="left">boolean</td>
 <td align="left">Full-text (TDM) link in Crossref</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td align="left"><code>has_orcid</code></td>
 <td align="left">boolean</td>
 <td align="left">At least one author with ORCID in Crossref</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td align="left"><code>has_affiliation</code></td>
 <td align="left">boolean</td>
 <td align="left">At least one author affiliation in Crossref</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td align="left"><code>has_affiliation_ror</code></td>
 <td align="left">boolean</td>
 <td align="left">At least one author affiliation with a ROR ID in
 Crossref</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td align="left"><code>has_funder</code></td>
 <td align="left">boolean</td>
 <td align="left">Funding metadata in Crossref</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td align="left"><code>has_funder_id</code></td>
 <td align="left">boolean</td>
 <td align="left">At least one funder with a Funder Registry DOI in
 Crossref</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td align="left"><code>has_abstract</code></td>
 <td align="left">boolean</td>
 <td align="left">Open abstract in Crossref</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td align="left"><code>has_references</code></td>
 <td align="left">boolean</td>
 <td align="left">Open reference list in Crossref</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td align="left"><code>n_authors</code></td>
 <td align="left">integer</td>
 <td align="left">Authors in Crossref</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td align="left"><code>n_authors_with_orcid</code></td>
 <td align="left">integer</td>
 <td align="left">Authors with ORCID in Crossref</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td align="left"><code>n_affiliations</code></td>
 <td align="left">integer</td>
 <td align="left">Author affiliations in Crossref, counted per
 author</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td align="left"><code>n_affiliations_with_ror</code></td>
 <td align="left">integer</td>
 <td align="left">Author affiliations with a ROR ID in Crossref, counted
 per author</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td align="left"><code>n_funders</code></td>
 <td align="left">integer</td>
 <td align="left">Funders in Crossref</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td align="left"><code>n_funders_with_id</code></td>
 <td align="left">integer</td>
 <td align="left">Funders with a Funder Registry DOI in Crossref</td>
@@ -876,8 +1160,9 @@ Available in: Hugging Face, BigQuery.</p>
 <td align="left"><code>agreement_id</code></td>
 <td align="left">string, key</td>
 <td align="left">→ <code>agreements</code>. The journal is covered by
-the agreement and the work’s OpenAlex publication date lies within the
-agreement period (Crossref <code>issued</code> is not used)</td>
+the agreement and the work’s publication date
+(<code>articles.pub_date</code>, Crossref <code>issued</code>) lies
+within the agreement period</td>
 </tr>
 <tr class="even">
 <td align="left"><code>author_role</code></td>
@@ -1025,6 +1310,146 @@ journal-year, a work with a CC licence in Crossref (as
 </table>
 </div>
 <div class="section level3">
+<h3 id="article-overview">article_overview<a class="anchor" aria-label="anchor" href="#article-overview"></a>
+</h3>
+<p>one row per work, with journal, access, countries, institutions and
+agreements, to count and list articles without joins. Available in:
+Hugging Face, BigQuery.</p>
+<table class="table">
+<colgroup>
+<col width="13%">
+<col width="6%">
+<col width="80%">
+</colgroup>
+<thead><tr class="header">
+<th align="left">Column</th>
+<th align="left">Type</th>
+<th align="left">Description</th>
+</tr></thead>
+<tbody>
+<tr class="odd">
+<td align="left"><code>doi</code></td>
+<td align="left">string, key</td>
+<td align="left">→ <code>articles</code>
+</td>
+</tr>
+<tr class="even">
+<td align="left"><code>pub_year</code></td>
+<td align="left">integer</td>
+<td align="left">Publication year, as <code>articles.pub_year</code>;
+the files are split by it</td>
+</tr>
+<tr class="odd">
+<td align="left"><code>issn_l</code></td>
+<td align="left">string</td>
+<td align="left">→ <code>journals</code>
+</td>
+</tr>
+<tr class="even">
+<td align="left"><code>title</code></td>
+<td align="left">string</td>
+<td align="left">Journal title, as in <code>journals</code>
+</td>
+</tr>
+<tr class="odd">
+<td align="left"><code>publisher</code></td>
+<td align="left">string</td>
+<td align="left">Publisher of the journal, as in
+<code>journals</code>
+</td>
+</tr>
+<tr class="even">
+<td align="left"><code>oa_model</code></td>
+<td align="left">string</td>
+<td align="left">OA model of the journal in that year, as in
+<code>agreement_articles</code>
+</td>
+</tr>
+<tr class="odd">
+<td align="left"><code>work_type</code></td>
+<td align="left">string</td>
+<td align="left">OpenAlex work type, as in <code>articles</code>
+</td>
+</tr>
+<tr class="even">
+<td align="left"><code>is_oa</code></td>
+<td align="left">boolean</td>
+<td align="left">OA: every work in a fully OA journal-year; in a hybrid
+journal-year, a work with a CC licence in Crossref (as
+<code>articles_oa</code> in the aggregates)</td>
+</tr>
+<tr class="odd">
+<td align="left"><code>cc_license</code></td>
+<td align="left">string</td>
+<td align="left">CC licence in Crossref, as in
+<code>articles</code>
+</td>
+</tr>
+<tr class="even">
+<td align="left"><code>oa_status</code></td>
+<td align="left">string</td>
+<td align="left">OpenAlex OA status, as in <code>articles</code>
+</td>
+</tr>
+<tr class="odd">
+<td align="left"><code>has_orcid</code></td>
+<td align="left">boolean</td>
+<td align="left">At least one author with ORCID in Crossref</td>
+</tr>
+<tr class="even">
+<td align="left"><code>has_affiliation</code></td>
+<td align="left">boolean</td>
+<td align="left">At least one author affiliation in Crossref</td>
+</tr>
+<tr class="odd">
+<td align="left"><code>has_funder</code></td>
+<td align="left">boolean</td>
+<td align="left">Funding metadata in Crossref</td>
+</tr>
+<tr class="even">
+<td align="left"><code>has_abstract</code></td>
+<td align="left">boolean</td>
+<td align="left">Open abstract in Crossref</td>
+</tr>
+<tr class="odd">
+<td align="left"><code>country_codes</code></td>
+<td align="left">string list</td>
+<td align="left">Countries of the first author, ISO-2, as in
+<code>article_first_authors</code>
+</td>
+</tr>
+<tr class="even">
+<td align="left"><code>rors</code></td>
+<td align="left">string list</td>
+<td align="left">Institutions of the first author as ROR IDs, full URL,
+as in <code>article_first_authors</code>
+</td>
+</tr>
+<tr class="odd">
+<td align="left"><code>agreement_ids</code></td>
+<td align="left">string list</td>
+<td align="left">Agreements under which the work is eligible by first
+author, as in <code>agreement_articles</code>; empty if none</td>
+</tr>
+<tr class="even">
+<td align="left"><code>eligible_country_codes</code></td>
+<td align="left">string list</td>
+<td align="left">Countries of the first-author institutions that make
+the work eligible, as counted in <code>journal_year_country</code>. The
+institution decides, not the consortium</td>
+</tr>
+<tr class="odd">
+<td align="left"><code>eligible_through</code></td>
+<td align="left">string list</td>
+<td align="left">Agreement ID and ROR ID of the institution the work is
+attributed to, separated by a space, as in
+<code>agreement_articles</code>
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="section level3">
 <h3 id="journal-year">journal_year<a class="anchor" aria-label="anchor" href="#journal-year"></a>
 </h3>
 <p>works per journal, year and work type. Available in: Hugging Face,
@@ -1076,8 +1501,8 @@ over all types for all works; filter to <code>article</code> and
 <tr class="even">
 <td align="left"><code>articles_in_crossref</code></td>
 <td align="left">integer</td>
-<td align="left">With a Crossref record; denominator for the
-Crossref-based columns</td>
+<td align="left">With a Crossref record; equals <code>articles</code>,
+as works without one are left out</td>
 </tr>
 <tr class="odd">
 <td align="left"><code>articles_oa</code></td>
@@ -1140,6 +1565,20 @@ indicator, not OA evidence</td>
 <td align="left">integer</td>
 <td align="left">With open reference list</td>
 </tr>
+<tr class="even">
+<td align="left"><code>articles_eligible</code></td>
+<td align="left">integer</td>
+<td align="left">Eligible under an agreement (estimated): a first-author
+institution takes part in an agreement with this journal at the time of
+publication. Each work counts once, open access or not.</td>
+</tr>
+<tr class="odd">
+<td align="left"><code>articles_oa_eligible</code></td>
+<td align="left">integer</td>
+<td align="left">Of <code>articles_eligible</code>, those that are OA as
+in <code>articles_oa</code>
+</td>
+</tr>
 </tbody>
 </table>
 </div>
@@ -1150,9 +1589,9 @@ indicator, not OA evidence</td>
 Face, BigQuery.</p>
 <table class="table">
 <colgroup>
-<col width="13%">
-<col width="5%">
-<col width="81%">
+<col width="10%">
+<col width="4%">
+<col width="85%">
 </colgroup>
 <thead><tr class="header">
 <th align="left">Column</th>
@@ -1204,8 +1643,8 @@ over countries overstates totals; take journal totals from
 <tr class="odd">
 <td align="left"><code>articles_in_crossref</code></td>
 <td align="left">integer</td>
-<td align="left">With a Crossref record; denominator for the
-Crossref-based columns</td>
+<td align="left">With a Crossref record; equals <code>articles</code>,
+as works without one are left out</td>
 </tr>
 <tr class="even">
 <td align="left"><code>articles_oa</code></td>
@@ -1267,6 +1706,21 @@ indicator, not OA evidence</td>
 <td align="left"><code>articles_with_references</code></td>
 <td align="left">integer</td>
 <td align="left">With open reference list</td>
+</tr>
+<tr class="odd">
+<td align="left"><code>articles_eligible</code></td>
+<td align="left">integer</td>
+<td align="left">Eligible under an agreement (estimated): a first-author
+institution in this country takes part in an agreement with this journal
+at the time of publication. Each work counts once, open access or not.
+The country is that of the institution, not of the consortium</td>
+</tr>
+<tr class="even">
+<td align="left"><code>articles_oa_eligible</code></td>
+<td align="left">integer</td>
+<td align="left">Of <code>articles_eligible</code>, those that are OA as
+in <code>articles_oa</code>
+</td>
 </tr>
 </tbody>
 </table>

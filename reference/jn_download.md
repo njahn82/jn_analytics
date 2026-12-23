@@ -32,8 +32,9 @@ jn_download(
 - tables:
 
   `"default"` for all tables except the large article tables
-  (`articles`, `article_first_authors`, `article_agreements`), `"all"`,
-  or table names. Tables already in the folder are kept and updated too.
+  (`articles`, `article_first_authors`, `article_agreements`,
+  `article_overview`), `"all"`, or table names. Tables already in the
+  folder are kept and updated too.
 
 - repo:
 

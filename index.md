@@ -10,12 +10,12 @@ builds one tidy data model in Google BigQuery from two open sources
 only, [Crossref](https://www.crossref.org/) and
 [OpenAlex](https://openalex.org/), using the journal and institution
 lists of the cOAlition S [Journal Checker
-Tool](https://journalcheckertool.org/) and the [ESAC
-registry](https://esac-initiative.org/about/transformative-agreements/agreement-registry/).
-All tables are published as Parquet files on [Hugging
-Face](https://huggingface.co/datasets/najkoja/jn_analytics), one tagged
-version per release. The dashboard, a browser-based data explorer and
-BigQuery users all read the same tables.
+Tool](https://journalcheckertool.org/) and the [OA Forward
+Registry](https://oaforward.org/portfolio/registry-of-open-publishing-agreements/),
+formerly the ESAC registry. All tables are published as Parquet files on
+[Hugging Face](https://huggingface.co/datasets/najkoja/jn_analytics),
+one tagged version per release. The dashboard, a browser-based data
+explorer and BigQuery users all read the same tables.
 
 ## Installation
 
@@ -30,7 +30,7 @@ devtools::install()
 
 | Layer | Tables | How |
 |----|----|----|
-| Package data | Reference tables: `journals`, `journal_issns`, `agreements`, `agreement_journals`, `agreement_institutions`, `portfolios` | [`library(jnanalytics)`](https://github.com/njahn82/jn_analytics) |
+| Package data | Reference tables: `journals`, `journal_issns`, `agreements`, `agreement_journals`, `agreement_institutions`, `kb_institutions`, `portfolios` | [`library(jnanalytics)`](https://github.com/njahn82/jn_analytics) |
 | Hugging Face dataset [`najkoja/jn_analytics`](https://huggingface.co/datasets/najkoja/jn_analytics) | All tables as Parquet, article tables split by year, one tagged version per release | `src <- jn_download()` (downloads into `my_data/`, updates on new releases, or freezes with `release =`); or read single files with DuckDB, Python or arrow |
 | BigQuery `subugoe-collaborative.jn_analytics` | All tables | `jn_source("bigquery")` |
 

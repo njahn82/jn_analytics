@@ -15,6 +15,8 @@ Every other table joins to them by `issn_l` or `agreement_id`.
   : Journals covered by transformative agreements
 - [`agreement_institutions`](https://njahn82.github.io/jn_analytics/reference/agreement_institutions.md)
   : Institutions participating in transformative agreements
+- [`kb_institutions`](https://njahn82.github.io/jn_analytics/reference/kb_institutions.md)
+  : German institutions as coded by the Kompetenznetzwerk Bibliometrie
 - [`portfolios`](https://njahn82.github.io/jn_analytics/reference/portfolios.md)
   : Dashboard portfolios
 
@@ -58,6 +60,15 @@ Hugging Face. Usually run through the targets pipeline in `_targets.R`.
 
 - [`jn_fetch_openalex_sources()`](https://njahn82.github.io/jn_analytics/reference/jn_fetch_openalex_sources.md)
   : Fetch OpenAlex journal metadata for the JCT journals
+
+- [`jn_fetch_kb_institutions()`](https://njahn82.github.io/jn_analytics/reference/jn_fetch_kb_institutions.md)
+  : Fetch the institution coding of the Kompetenznetzwerk Bibliometrie
+
+- [`jn_fetch_openapc()`](https://njahn82.github.io/jn_analytics/reference/jn_fetch_openapc.md)
+  : Fetch the articles reported to OpenAPC
+
+- [`jn_read_openapc()`](https://njahn82.github.io/jn_analytics/reference/jn_read_openapc.md)
+  : Read the articles reported to OpenAPC
 
 - [`jn_upload_reference()`](https://njahn82.github.io/jn_analytics/reference/jn_upload_reference.md)
   : Upload the reference tables to BigQuery

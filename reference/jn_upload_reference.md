@@ -1,8 +1,9 @@
 # Upload the reference tables to BigQuery
 
 Writes `journals`, `journal_issns`, `agreements`, `agreement_journals`,
-`agreement_institutions` and `portfolios` to the jnanalytics dataset,
-replacing existing tables. Column types and descriptions come from
+`agreement_institutions`, `kb_institutions` and `portfolios` to the
+jnanalytics dataset, replacing existing tables. Column types and
+descriptions come from
 [`jn_schema()`](https://njahn82.github.io/jn_analytics/reference/jn_schema.md).
 Load jobs are free.
 
@@ -17,7 +18,7 @@ jn_upload_reference(ref = NULL, config = jn_bq_config())
 - ref:
 
   Named list of reference tables. Defaults to the bundled data. With all
-  six tables, foreign keys between them are checked too.
+  seven tables, foreign keys between them are checked too.
 
 - config:
 

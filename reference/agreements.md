@@ -40,8 +40,9 @@ A tibble with 8 columns:
 
 ## Source
 
-ESAC Transformative Agreement Registry
-(<https://esac-initiative.org/about/transformative-agreements/agreement-registry/>).
+OA Forward Registry of Open Publishing Agreements, formerly the ESAC
+registry
+(<https://oaforward.org/portfolio/registry-of-open-publishing-agreements/>).
 
 ## See also
 
@@ -50,4 +51,5 @@ Other reference tables:
 [`agreement_journals`](https://njahn82.github.io/jn_analytics/reference/agreement_journals.md),
 [`journal_issns`](https://njahn82.github.io/jn_analytics/reference/journal_issns.md),
 [`journals`](https://njahn82.github.io/jn_analytics/reference/journals.md),
+[`kb_institutions`](https://njahn82.github.io/jn_analytics/reference/kb_institutions.md),
 [`portfolios`](https://njahn82.github.io/jn_analytics/reference/portfolios.md)

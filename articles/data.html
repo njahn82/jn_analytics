@@ -7,8 +7,8 @@
 <title>Download the data • jnanalytics</title>
 <script src="../deps/jquery-3.6.0/jquery-3.6.0.min.js"></script><meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
 <link href="../deps/bootstrap-5.3.8/bootstrap.min.css" rel="stylesheet">
-<script src="../deps/bootstrap-5.3.8/bootstrap.bundle.min.js"></script><link href="../deps/Roboto-0.4.10/font.css" rel="stylesheet">
-<link href="../deps/Roboto_Mono-0.4.10/font.css" rel="stylesheet">
+<script src="../deps/bootstrap-5.3.8/bootstrap.bundle.min.js"></script><link href="../deps/Roboto-0.5.0/font.css" rel="stylesheet">
+<link href="../deps/Roboto_Mono-0.5.0/font.css" rel="stylesheet">
 <link href="../deps/font-awesome-6.5.2/css/all.min.css" rel="stylesheet">
 <link href="../deps/font-awesome-6.5.2/css/v4-shims.min.css" rel="stylesheet">
 <script src="../deps/headroom-0.11.0/headroom.min.js"></script><script src="../deps/headroom-0.11.0/jQuery.headroom.min.js"></script><script src="../deps/bootstrap-toc-1.0.1/bootstrap-toc.min.js"></script><script src="../deps/clipboard.js-2.0.11/clipboard.min.js"></script><script src="../deps/search-1.0.0/autocomplete.jquery.min.js"></script><script src="../deps/search-1.0.0/fuse.min.js"></script><script src="../deps/search-1.0.0/mark.min.js"></script><!-- pkgdown --><script src="../pkgdown.js"></script><meta property="og:title" content="Download the data">
@@ -91,11 +91,11 @@ same tables are in BigQuery,
 </tr>
 <tr class="even">
 <td align="left">Built</td>
-<td align="left">2026-11-18</td>
+<td align="left">2026-12-22</td>
 </tr>
 <tr class="odd">
 <td align="left">Crossref snapshot</td>
-<td align="left">2026/09</td>
+<td align="left">2026/11</td>
 </tr>
 <tr class="even">
 <td align="left">OpenAlex snapshot</td>
@@ -116,7 +116,7 @@ tagged commit named after its build date. Read an earlier release with
 <code>.../resolve/&lt;date&gt;/&lt;file&gt;</code> instead of
 <code>.../resolve/main/&lt;file&gt;</code>, or with
 <code>--revision &lt;date&gt;</code> in <code>hf download</code>.</p>
-<p>Releases: <code>2026-11-18</code></p>
+<p>Releases: <code>2026-12-22</code>, <code>2026-11-18</code></p>
 </div>
 <div class="section level2">
 <h2 id="files">Files<a class="anchor" aria-label="anchor" href="#files"></a>
@@ -150,7 +150,7 @@ tagged commit named after its build date. Read an earlier release with
 </tr>
 <tr class="even">
 <td align="left"><a href="data-model.html#agreement-journals"><code>agreement_journals</code></a></td>
-<td align="right">0.9 MB</td>
+<td align="right">0.8 MB</td>
 <td align="left"><a href="https://huggingface.co/datasets/najkoja/jn_analytics/resolve/main/agreement_journals.parquet" class="external-link">agreement_journals.parquet</a></td>
 </tr>
 <tr class="odd">
@@ -159,67 +159,89 @@ tagged commit named after its build date. Read an earlier release with
 <td align="left"><a href="https://huggingface.co/datasets/najkoja/jn_analytics/resolve/main/agreement_institutions.parquet" class="external-link">agreement_institutions.parquet</a></td>
 </tr>
 <tr class="even">
+<td align="left"><a href="data-model.html#kb-institutions"><code>kb_institutions</code></a></td>
+<td align="right">0.1 MB</td>
+<td align="left"><a href="https://huggingface.co/datasets/najkoja/jn_analytics/resolve/main/kb_institutions.parquet" class="external-link">kb_institutions.parquet</a></td>
+</tr>
+<tr class="odd">
+<td align="left"><a href="data-model.html#institutions"><code>institutions</code></a></td>
+<td align="right">3.2 MB</td>
+<td align="left"><a href="https://huggingface.co/datasets/najkoja/jn_analytics/resolve/main/institutions.parquet" class="external-link">institutions.parquet</a></td>
+</tr>
+<tr class="even">
 <td align="left"><a href="data-model.html#portfolios"><code>portfolios</code></a></td>
 <td align="right">&lt; 0.1 MB</td>
 <td align="left"><a href="https://huggingface.co/datasets/najkoja/jn_analytics/resolve/main/portfolios.parquet" class="external-link">portfolios.parquet</a></td>
 </tr>
 <tr class="odd">
-<td align="left"><a href="data-model.html#journal-year"><code>journal_year</code></a></td>
-<td align="right">3.4 MB</td>
-<td align="left"><a href="https://huggingface.co/datasets/najkoja/jn_analytics/resolve/main/journal_year.parquet" class="external-link">journal_year.parquet</a></td>
+<td align="left"><a href="data-model.html#openapc"><code>openapc</code></a></td>
+<td align="right">4.7 MB</td>
+<td align="left"><a href="https://huggingface.co/datasets/najkoja/jn_analytics/resolve/main/openapc.parquet" class="external-link">openapc.parquet</a></td>
 </tr>
 <tr class="even">
-<td align="left"><a href="data-model.html#journal-year-country"><code>journal_year_country</code></a></td>
-<td align="right">23.5 MB</td>
-<td align="left"><a href="https://huggingface.co/datasets/najkoja/jn_analytics/resolve/main/journal_year_country.parquet" class="external-link">journal_year_country.parquet</a></td>
+<td align="left"><a href="data-model.html#journal-year"><code>journal_year</code></a></td>
+<td align="right">3.7 MB</td>
+<td align="left"><a href="https://huggingface.co/datasets/najkoja/jn_analytics/resolve/main/journal_year.parquet" class="external-link">journal_year.parquet</a></td>
 </tr>
 <tr class="odd">
+<td align="left"><a href="data-model.html#journal-year-country"><code>journal_year_country</code></a></td>
+<td align="right">24.5 MB</td>
+<td align="left"><a href="https://huggingface.co/datasets/najkoja/jn_analytics/resolve/main/journal_year_country.parquet" class="external-link">journal_year_country.parquet</a></td>
+</tr>
+<tr class="even">
 <td align="left"><a href="data-model.html#journal-year-license"><code>journal_year_license</code></a></td>
 <td align="right">2.3 MB</td>
 <td align="left"><a href="https://huggingface.co/datasets/najkoja/jn_analytics/resolve/main/journal_year_license.parquet" class="external-link">journal_year_license.parquet</a></td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td align="left"><a href="data-model.html#journal-year-country-license"><code>journal_year_country_license</code></a></td>
 <td align="right">15.4 MB</td>
 <td align="left"><a href="https://huggingface.co/datasets/najkoja/jn_analytics/resolve/main/journal_year_country_license.parquet" class="external-link">journal_year_country_license.parquet</a></td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td align="left"><a href="data-model.html#agreement-journal-year"><code>agreement_journal_year</code></a></td>
 <td align="right">3.6 MB</td>
 <td align="left"><a href="https://huggingface.co/datasets/najkoja/jn_analytics/resolve/main/agreement_journal_year.parquet" class="external-link">agreement_journal_year.parquet</a></td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td align="left"><a href="data-model.html#agreement-institution-year"><code>agreement_institution_year</code></a></td>
-<td align="right">1.1 MB</td>
+<td align="right">1.2 MB</td>
 <td align="left"><a href="https://huggingface.co/datasets/najkoja/jn_analytics/resolve/main/agreement_institution_year.parquet" class="external-link">agreement_institution_year.parquet</a></td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td align="left"><a href="data-model.html#articles"><code>articles</code></a></td>
-<td align="right">385.1 MB</td>
+<td align="right">425.5 MB</td>
 <td align="left">
 <a href="https://huggingface.co/datasets/najkoja/jn_analytics/tree/main/articles" class="external-link">articles/</a>
 (11 files, one per year)</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td align="left"><a href="data-model.html#article-first-authors"><code>article_first_authors</code></a></td>
-<td align="right">355.8 MB</td>
+<td align="right">361.3 MB</td>
 <td align="left">
 <a href="https://huggingface.co/datasets/najkoja/jn_analytics/tree/main/article_first_authors" class="external-link">article_first_authors/</a>
 (11 files, one per year)</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td align="left"><a href="data-model.html#article-agreements"><code>article_agreements</code></a></td>
-<td align="right">109.8 MB</td>
+<td align="right">112.5 MB</td>
 <td align="left">
 <a href="https://huggingface.co/datasets/najkoja/jn_analytics/tree/main/article_agreements" class="external-link">article_agreements/</a>
 (10 files, one per year)</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td align="left"><a href="data-model.html#agreement-articles"><code>agreement_articles</code></a></td>
-<td align="right">36.6 MB</td>
+<td align="right">37.7 MB</td>
 <td align="left">
 <a href="https://huggingface.co/datasets/najkoja/jn_analytics/tree/main/agreement_articles" class="external-link">agreement_articles/</a>
 (10 files, one per year)</td>
+</tr>
+<tr class="even">
+<td align="left"><a href="data-model.html#article-overview"><code>article_overview</code></a></td>
+<td align="right">323.5 MB</td>
+<td align="left">
+<a href="https://huggingface.co/datasets/najkoja/jn_analytics/tree/main/article_overview" class="external-link">article_overview/</a>
+(11 files, one per year)</td>
 </tr>
 <tr class="odd">
 <td align="left"><a href="data-model.html#release"><code>release</code></a></td>
