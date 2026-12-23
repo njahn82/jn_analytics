@@ -455,7 +455,7 @@ pipeline should add it, which makes the article files larger.
 - [x] Fixed in the code: new table `institutions`, one name per ROR ID from OpenAlex
 - [x] The dashboard uses it since 22 December 2026, from a copy in its folder `data/`,
       and lists all institutions of first authors
-- [ ] The dashboard reads the table from the release
+- [x] The dashboard reads the table from the release (23 December 2026)
 
 The figures below describe the release of 18 November 2026.
 
@@ -731,6 +731,22 @@ In 2024, 2,835 of the articles were dated 2023 before, and 44.5% of them are ope
 access, compared with 78.5% of the others. Probably many were accepted before the
 agreement started in September 2023. So the first full year of an Elsevier
 agreement looks weaker than in the last release.
+
+Decided on 23 December 2026: the year stays with Crossref for all publishers, as
+in hoaddata, so that an article's year and the term of its agreement fit
+together. The dashboard explains it on the pages about Elsevier and under "How it
+works".
+
+**Option for later, not planned: closer to the online date.** OpenAlex takes the
+earliest publication date in the Crossref record (`issued`, published online or
+in print, posted, approved). If the record states no online or posted date, the
+day the DOI was registered stands in for it, "as for publishers that deposit only
+a print date" ([OpenAlex, Dates](https://help.openalex.org/data/works/dates/)).
+That probably explains the difference at Elsevier; I have not checked single
+records. The same rule would work with Crossref alone: `created` if there is no
+online date and it is earlier than `issued`. It would change `pub_year` and
+`pub_date` in `articles.sql` and need a new build. Left as it is for now, so that
+the figures stay comparable.
 
 **Dates without a day.** 240,957 of the 3,036,902 research articles from 2025 are
 dated 1 January, 83,874 of them at Elsevier, 40,710 at the Royal Society of
