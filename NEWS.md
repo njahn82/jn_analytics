@@ -11,6 +11,9 @@ unchanged for code that relies on its tables.
   among them the University of the Basque Country, Rome Tor Vergata and Brescia at
   Elsevier. 12 ROR IDs are added and 12 removed. About 675 articles from 2025
   will be matched to their agreement with the next build.
+* PNAS (National Academy of Sciences) and its four agreements are left out, through
+  `data-raw/manual/exclusions.csv`. Its articles leave the article tables with the
+  next build.
 * Crossref now decides which works are in `articles`, as in hoaddata: a record
   counts if one of its ISSNs belongs to a journal, in the year of `issued`.
   Before, OpenAlex named the journal, and repository copies (e.g. of RWTH
