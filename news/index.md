@@ -7,6 +7,19 @@ in transformative agreements, hybrid and fully open access, and
 implements the data model in `draft_implementation.md`. hoaddata 0.3
 stays available unchanged for code that relies on its tables.
 
+- Journal titles have their apostrophe back where OpenAlex drops it, for
+  example “Alzheimer’s & Dementia” and “Annales d’Endocrinologie”.
+
+- Nine agreements had participants with a wrong or no ROR ID in the JCT
+  lists, among them the University of the Basque Country, Rome Tor
+  Vergata and Brescia at Elsevier. 12 ROR IDs are added and 12 removed.
+  About 675 articles from 2025 will be matched to their agreement with
+  the next build.
+
+- PNAS (National Academy of Sciences) and its four agreements are left
+  out, through `data-raw/manual/exclusions.csv`. Its articles leave the
+  article tables with the next build.
+
 - Crossref now decides which works are in `articles`, as in hoaddata: a
   record counts if one of its ISSNs belongs to a journal, in the year of
   `issued`. Before, OpenAlex named the journal, and repository copies
