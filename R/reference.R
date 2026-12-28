@@ -536,7 +536,7 @@ build_journals <- function(agreement_journals, agreements, jct_jn, issn_map,
 # "Annales d Endocrinologie". A capital D stays, as in "Journal of Physics D".
 restore_apostrophes <- function(title) {
   title <- gsub("(?<=\\p{L}) s(?= |$)", "'s", title, perl = TRUE)
-  gsub("(^L|(?<= )[ld]) (?=[AEIOUHaeiouhÀ-ÖØ-öø-ÿ])", "\\1'", title, perl = TRUE)
+  gsub("(^L|(?<= )[ld]) (?=[AEIOUHaeiouh\u00c0-\u00d6\u00d8-\u00f6\u00f8-\u00ff])", "\\1'", title, perl = TRUE)
 }
 
 most_frequent <- function(df, col) {
