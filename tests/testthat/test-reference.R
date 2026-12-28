@@ -223,3 +223,18 @@ test_that("jn_save_reference() writes one .rda per reference table", {
   load(files[1], envir = env)
   expect_equal(env$journals, journals)
 })
+
+test_that("restore_apostrophes() adds only the apostrophes that are missing", {
+  expect_equal(
+    restore_apostrophes(c(
+      "Alzheimer s & Dementia", "Annales d Endocrinologie", "L Encéphale",
+      "Neuropsychiatrie de l Enfance et de l Adolescence", "BMC Women's Health"
+    )),
+    c(
+      "Alzheimer's & Dementia", "Annales d'Endocrinologie", "L'Encéphale",
+      "Neuropsychiatrie de l'Enfance et de l'Adolescence", "BMC Women's Health"
+    )
+  )
+  same <- c("Journal of Physics D Applied Physics", "R & D Enterprise Asia Pacific", NA)
+  expect_equal(restore_apostrophes(same), same)
+})

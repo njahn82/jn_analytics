@@ -5,6 +5,8 @@ transformative agreements, hybrid and fully open access, and implements the
 data model in `draft_implementation.md`. hoaddata 0.3 stays available
 unchanged for code that relies on its tables.
 
+* Journal titles have their apostrophe back where OpenAlex drops it, for example
+  "Alzheimer's & Dementia" and "Annales d'Endocrinologie".
 * Crossref now decides which works are in `articles`, as in hoaddata: a record
   counts if one of its ISSNs belongs to a journal, in the year of `issued`.
   Before, OpenAlex named the journal, and repository copies (e.g. of RWTH

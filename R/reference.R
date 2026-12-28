@@ -519,7 +519,7 @@ build_journals <- function(agreement_journals, agreements, jct_jn, issn_map,
         .data$oa_title,
         .data$title,
         legacy_titles$title[match(.data$issn_l, legacy_titles$issn_l)]
-      ),
+      ) |> restore_apostrophes(),
       oa_model = dplyr::coalesce(
         oa_models$oa_model[match(.data$issn_l, oa_models$issn_l)],
         .data$oa_model_openalex
@@ -530,6 +530,13 @@ build_journals <- function(agreement_journals, agreements, jct_jn, issn_map,
       oa_flip_year = dplyr::if_else(.data$flipped, .data$full_oa_from - 1L, .data$oa_flip_year)
     ) |>
     dplyr::select(dplyr::all_of(jn_schema("journals")$column))
+}
+
+# OpenAlex drops the apostrophe in some titles: "Alzheimer s & Dementia",
+# "Annales d Endocrinologie". A capital D stays, as in "Journal of Physics D".
+restore_apostrophes <- function(title) {
+  title <- gsub("(?<=\\p{L}) s(?= |$)", "'s", title, perl = TRUE)
+  gsub("(^L|(?<= )[ld]) (?=[AEIOUHaeiouhÀ-ÖØ-öø-ÿ])", "\\1'", title, perl = TRUE)
 }
 
 most_frequent <- function(df, col) {
